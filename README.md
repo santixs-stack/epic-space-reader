@@ -4,7 +4,7 @@ A 12-issue interactive science comic. Open index.html in a modern browser. No in
 
 ## Play
 
-Start with The Missing Experiment. Tap Listen for the doctor's message or choose Read instead. Use the notebook anytime. Search the scene, experiment, test BOLT's theory, then put three events in order. Replay solved issues to collect foil covers. My cabin holds souvenirs. Settings includes larger type, sound effects, music, reading progress and reset.
+Start with The Missing Experiment. Tap Listen for the doctor's message or choose Read instead. Use the notebook anytime. Search the scene, experiment, test BOLT's theory, then put three events in order. Issues 4, 8 and 12 also have puzzle rooms. Guide BOLT by tapping neighboring tiles in the order suggested by the story. Replay solved issues to collect foil covers. My cabin holds souvenirs. Settings includes larger type, sound effects, music, reading progress and reset.
 
 ## Privacy
 

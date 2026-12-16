@@ -3,7 +3,7 @@
 const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path');
 const dist = path.resolve(process.argv[2] || '.');
 const html = fs.readFileSync(path.join(dist,'index.html'),'utf8');
-const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(([,src])=>new vm.Script(fs.readFileSync(path.join(dist,src),'utf8'),{filename:src}));
+const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(([,src])=>new vm.Script(fs.readFileSync(path.join(dist,src.split('?')[0]),'utf8'),{filename:src}));
 let checks=0, clicks=0, loads=0, completed=0, ui;
 function check(ok,msg) { checks++; if(!ok) throw Error(msg+' \n'+ (ui?.what()||'')) }
 check(html.includes('id="game"')&&html.includes('id="popup"')&&scripts.length>0,'Game entry point');
@@ -63,8 +63,13 @@ function play(i,wrong=false,reload=false){
  const [title,radio,spot,fail,trial,proof,recap]=scenarios[i];
  const resume=()=>{if(reload){ui=makeUI(ui.storage);ui.click('Resume issue '+num(i))}};
  ui.contains(title);
+ if(wrong&&i>0){
+    ui.click('Previously…');ui.contains('Which event really happened');
+    const recall=ui.buttons().find(b=>b.label.includes(scenarios[i-1][6][2]));
+    ui.click(recall.label);ui.contains('You remembered!');ui.click('Back to the story');
+ }
  if(wrong){
-   ui.click('Flip gag!','Flip!');ui.contains('SPLAT!');ui.click('Close','Notebook');ui.contains('Opening panel');check(!ui.what().includes('Radio message'),'Spoiler');ui.click('Close');
+   ui.click('Flip gag!','Flip!','Flip!');ui.contains('SPLAT!');ui.click('Close','Notebook');ui.contains('Opening panel');check(!ui.what().includes('Radio message'),'Spoiler');ui.click('Close');
  }
  ui.click('Incoming call');check(!ui.has(/^[ABC] /),'Question shown before listening');
  ui.click('Listen');
@@ -79,7 +84,17 @@ function play(i,wrong=false,reload=false){
    resume();ui.click('Notebook');ui.contains('What we found');ui.click('Close')
  }
  for(const t of trial){check(!ui.has('Tell BOLT'),'Early lab success');ui.click(t)}
- ui.click('Tell BOLT');choice(proof,wrong);ui.click('Build the recap');
+ ui.click('Tell BOLT');choice(proof,wrong);
+ const paths={3:[8,9,10,11,7,3],7:[8,4,0,1,2,1,0,4,8,12,13,14,15,11,7,3],11:[8,9,5,1,0,1,5,6,7,3]};
+ if(paths[i]){
+  const tile=n=>ui.click(new RegExp('row '+(1+Math.floor(n/4))+', column '+(1+n%4)));
+  if(wrong){
+   tile(3);ui.contains('one tile');tile(8);ui.click('Undo');tile(8);ui.click('Start over');
+  }
+  paths[i].forEach((n,k)=>{tile(n);if(k===2)resume()});
+  ui.contains('BOSS CLEARED');ui.click('Back to the story')
+ }
+ ui.click('Build the recap');
  const pick=j=>ui.click(new RegExp('^[+123] .*'+recap[j]));
  if(wrong){
    resume();ui.click('Reread clues');ui.contains('Last panel');ui.click('Close');
@@ -99,7 +114,7 @@ for(let i=0;i<12;i++){
  ui.click('My cabin');ui.contains('Foil covers • 0/12');check(!!ui.has('Open the alternate art page')===(i>=2),'Bonus gating');
  ui.click('Close',i===11?'Back to shelf':'Next issue');
 }
-ui.contains('12 / 12 solved');ui.click('Reading progress');ui.contains('Radio details 0 / 12');ui.contains('0/4 first try');ui.contains('1 lab retries');ui.click('Close');
+ui.contains('12 / 12 solved');ui.click('Reading progress');ui.contains('Radio details 0 / 12');ui.contains('0/4 first try');ui.contains('1 lab retry');ui.click('Close');
 ui=makeUI(ui.storage,'voice');
 for(let i=0;i<12;i++){
  ui.click(new RegExp(scenarios[i][0]));play(i);
@@ -133,4 +148,4 @@ if(process.argv.includes('probes')){
 ui=makeUI({},'voice');ui.click('Play issue 01','Incoming call','Listen');
 check(!ui.has(/^[ABC] /),'Premature voice credit');ui.speech.at(-1).onend();
 check(!!ui.has(/^[ABC] /),'Completed voice should show choices');
-console.log('Regression paths passed.');
+console.log('Regression paths passed.',{checks,clicks,loads,completed});

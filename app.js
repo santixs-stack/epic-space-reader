@@ -4,7 +4,7 @@ const KEY='outpost13.v1';
 const num=i=>String(i+1).padStart(2,'0');
 const skills=['Radio details','Inference','Text evidence','Event order'];
 const clean=()=>({cleared:0,runs:{},history:[],first:[],audio:true,music:false,large:false,decor:[],foil:[]});
-const emptyRun=()=>({page:0,miss:[0,0,0,0],read:false,heard:false,reviews:0,tries:0});
+const emptyRun=()=>({page:0,path:[],escaped:false,miss:[0,0,0,0],read:false,heard:false,reviews:0,tries:0});
 const integer=(x,n)=>Number.isInteger(x)&&x>=0&&x<=n;
 const scores=a=>Array.isArray(a)&&a.length===4&&a.every(n=>integer(n,9999));
 let temporary=false;
@@ -16,7 +16,8 @@ function resume(v,i){
  const max=chains[i]?3:[1,1,1,2,2,1,1,0,2,1][i];
  const ok=Array.isArray(v.values)&&v.values.length===2&&integer(v.values[0],max)&&integer(v.values[1],i===1?3:i===8?2:1);
  const picked=Array.isArray(v.selected)&&v.selected.length<=3&&v.selected.every(x=>integer(x,3));
- return {values:ok?v.values:[0,0],solved:ok&&(v.solved===true||chains[i]&&v.values[0]===3),selected:picked?[...new Set(v.selected)]:[]};
+ const path=Array.isArray(v.path)&&v.path.length<=256&&v.path.every(n=>integer(n,15))&&!journey(i,v.path).error?v.path:[];
+ return {path,escaped:v.escaped===true,values:ok?v.values:[0,0],solved:ok&&(v.solved===true||chains[i]&&v.values[0]===3),selected:picked?[...new Set(v.selected)]:[]};
 }
 function restore(){
  const out=clean();
@@ -57,7 +58,7 @@ const paths={
 const icon=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[n]}"/></svg>`;
 const btn=(action,label,cls='',attr='')=>`<button type="button" data-do="${action}" class="${cls}" ${attr}>${label}</button>`;
 const tool=(a,n,t)=>btn(a,icon(n),'tool',`aria-label="${t}" title="${t}"`);
-const pic=(i,set='cast',alt='Comic panel')=>`<div role="img" aria-label="${alt}" class="pic ${set}" style="--x:${i%3*50}%;--y:${Math.floor(i/3)*(set==='cast'?50:100/3)}%"></div>`;
+const pic=(i,set='cast',alt='Comic panel')=>`<div role="img" aria-label="${alt}" class="pic ${set}" style="--x:${i%3*50}%;--y:${Math.floor(i/3)*((set==='cast'||set==='gags')?50:100/3)}%"></div>`;
 const cta=(a,s)=>btn(a,s+' '+icon('next'),'primary');
 function shuffle(name,size){
  if(!orders[name]){
@@ -150,7 +151,7 @@ function journal(){
  (run.page>=1?`<h3>Radio message</h3><p>${issue.signal}</p>`:'')+
  (run.page>=2?`<h3>Dr. Reyes’ notes</h3><p>${issue.log}</p>`:'')+
  (run.page>=4?`<h3>What we found</h3><p>${issue.find}</p>`:'')+
- (run.page>=6?`<h3>Last panel</h3><p>${issue.finish}</p>`:'');
+ (run.page>=6&&(!detours[id]||run.escaped)?`<h3>Last panel</h3><p>${issue.finish}</p>`:'');
 }
 function progress(){
  const first=save.first;
@@ -160,7 +161,7 @@ function progress(){
  ${skills.map((s,j)=>`<div class="metric"><b>${s}</b> ${rate(first,j)}</div>`).join('')}
  <div class="metric">Radio without transcript ${rate(audioOnly,0)}</div>
  <p>${first.length?'':'Finish an issue to see results. '}These are game results, not a reading level. Rereading is encouraged.</p>
- <h3>Recent trips</h3>${save.history.slice(-8).reverse().map(h=>`<p>#${num(h.id)} • ${h.miss.filter(n=>!n).length}/4 first try • ${h.reviews} notebook visits • ${h.tries} lab retries • ${h.read?'transcript':h.heard?'audio played':'no radio'}</p>`).join('')}
+ <h3>Recent trips</h3>${save.history.slice(-8).reverse().map(h=>`<p>#${num(h.id)} • ${h.miss.filter(n=>!n).length}/4 first try • ${h.reviews} notebook visits • ${h.tries} lab ${h.tries===1?'retry':'retries'} • ${h.read?'transcript':h.heard?'audio played':'no radio'}</p>`).join('')}
  <p>Stored in this browser on this device. Anyone using this profile can see the results. No account required.</p>`);
 }
 function cabin(){
@@ -180,6 +181,15 @@ function previous(){
  const options=shuffle('last',3).map(j=>btn('memory:'+j,[last.recap[2],last.recap[3],issue.recap[3]][j])).join('');
  modal('Previously…','<p>Which event really happened in '+last.title+'?</p><div class="choices">'+options+'</div>');
 }
+function flipGag(frame){
+ const row=Math.floor(id/4);
+ const lines=[
+ ['BOLT: I baked a cake!','Wait. Where did the cake go?','SPLAT! I found it.'],
+ ['BOLT: Today I catch a fish.','The fish has other plans.','SPLAT! Today a fish catches me.'],
+ ['BOLT: Finally, someone like me!','Two BOLTs! Twice the brains!','SPLAT! We ran out of room for brains.']
+ ][row];
+ modal('Meanwhile…',pic(row*3+frame,'gags',lines[frame])+'<h3>'+lines[frame]+'</h3>'+btn('flip:'+((frame+1)%3),frame===2?'Again!':'Flip!','primary'),'gag');
+}
 function stage(){
  const s=issue;
  switch(run.page){
@@ -189,7 +199,7 @@ function stage(){
  case 3:return `<h2>${s.goal}</h2><div class="search" style="--x:${id%3*50}%;--y:${Math.floor(id/3)*100/3}%">${shuffle('spot',3).map((k,j)=>btn('spot:'+k,`<span>${String.fromCharCode(65+j)}</span>${s.spots[k]}`)).join('')}</div><p>Predict where to look. Your notebook has the clues.</p>`;
  case 4:return `<div class="split"><div>${pic(id,'issues',s.topic)}<p>${s.find}</p></div><div><h2>${s.place}</h2><p>${labs[id][0]}</p>${labView(id,values,solved)}<div class="controls">${solved?cta('next','Tell BOLT'):labs[id][1].map((t,k)=>btn('trial:'+k,t,'blue')).join('')}</div></div></div>`;
  case 5:return `<div class="split"><div>${pic(1,'cast','BOLT explaining his theory')}<div class="bubble"><b>BOLT</b> ${s.claim}</div></div><div><small>CHECK BOLT’S THEORY</small>${choices(s.evidence,'proof')}</div></div>`;
- case 6:return `<div class="split">${pic([3,7,2,4,2,3,7,5,2,3,7,5][id],'cast','Final panel')}<div><h2>${['POP!','TAP TAP!','SPROUT!','CLUNK!','PSSST!','DRIP!','ZAP!','BURP!','BLINK!','SQUEAK!','BZZT!','WHOOSH!'][id]}</h2><p>${s.finish}</p>${cta('next','Build the recap')}</div></div>`;
+ case 6:if(detours[id]&&!run.escaped)return battle(id,run.path);return `<div class="split">${pic([3,7,2,4,2,3,7,5,2,3,7,5][id],'cast','Final panel')}<div><h2>${['POP!','TAP TAP!','SPROUT!','CLUNK!','PSSST!','DRIP!','ZAP!','BURP!','BLINK!','SQUEAK!','BZZT!','WHOOSH!'][id]}</h2><p>${s.finish}</p>${cta('next','Build the recap')}</div></div>`;
  case 7:return `<h2>Put the story back together</h2><p>Tap three events in order. One never happened. Tap a number to undo it.</p><div class="recap">${shuffle('recap',4).map(k=>btn('pick:'+k,`<b>${selected.includes(k)?selected.indexOf(k)+1:'+'}</b>${s.recap[k]}`,selected.includes(k)?'chosen':'')).join('')}</div><div class="controls">${selected.length===3?cta('submit','Check my story'):'<b>'+selected.length+' / 3 panels</b>'}</div>`;
  case 8:return `<h2>Issue solved!</h2><p>You earned the ${s.toy.toLowerCase()}!${!run.miss.some(Boolean)?' Plus a foil cover!':''}</p><div class="reel">${s.recap.slice(0,3).map((t,j)=>`<article style="--delay:${j*.25}s">${j===0?pic(id,'issues',s.topic):pic(j===1?2:5)}<b>${t}</b></article>`).join('')}</div><div class="controls">${btn('retell',icon('sound')+' Play recap','blue')}${btn('quarters','My cabin')}${id===11?cta('home','Back to shelf'):cta('open:'+(id+1),'Next issue')}</div>`;
  }
@@ -218,7 +228,10 @@ function finish(){
 }
 function action(a){
  const [key,param]=a.split(':'),k=Number(param);
- const alert=(j,msg)=>{run.miss[j]++;note=msg;sound('oops')};
+ const alert=(j,msg)=>{run.miss[j]++;note=msg;
+  if(run.miss[j]>=2&&j===1)note+=' Read the last two sentences in the field log again. '+issue.log.split(/(?<=[.!?]) /).slice(-2).join(' ');
+  if(run.miss[j]>=2&&j===2)note+=' Look for a detail that shows what happened, even if another choice is true.';
+ sound('oops')};
  switch(key){
  case 'home':stopVoice();quiet();id=-1;pop.close();window.scrollTo(0,0);break;
  case 'open':
@@ -242,12 +255,32 @@ function action(a){
   if(k!==0){sound('oops');return modal('Time glitch!',pic(id-1,'issues',last.title)+'<p>'+last.intro+'</p>'+btn('previous','Try again'))}
   sound('win');return modal('You remembered!',pic(id-1,'issues',last.title)+'<p>'+last.recap.slice(0,3).join(' ')+'</p>'+btn('close','Back to the story','primary'));
  }
- case 'gag':case 'flip':return modal('Meanwhile…',pic(k===1?4:0,'cast','A zero gravity lunch disaster')+'<h3>'+(k===1?'SPLAT! Lunch found BOLT.':'BOLT, where’s lunch?')+'</h3>'+btn('flip:'+(k===1?0:1),'Flip!','primary'),'gag');
+ case 'gag':return flipGag(0);
+ case 'flip':return flipGag(k);
+ case 'step':{
+   const result=journey(id,[...run.path,k]);
+   note=result.error;
+   if(note){
+     sound('oops');
+     if(id===11&&note===detours[id].fail)run.path.pop();
+   }else if(run.path.length>=256){note='Try Start over for a fresh route.'}
+   else{
+     const before=journey(id,run.path).step;
+     run.path.push(k);
+     if(result.step>before){
+       sound('win');note=['',detours[id].first+' found!',detours[id].second+' found! Head for the exit.',''][result.step];
+     }
+   }
+   break;
+ }
+ case 'undo':run.path.pop();note='';break;
+ case 'restart':run.path=[];note='';break;
+ case 'escape':run.escaped=true;note='';window.scrollTo(0,0);break;
  case 'hear':note='Playing the message…';narrate(issue.signal,true);break;
  case 'transcript':stopVoice();note='';run.read=true;revealed=!revealed;break;
  case 'radio':case 'spot':case 'proof':{
    const j=['radio','spot','proof'].indexOf(key);
-   if(k===0){advance();sound('win');if(j===2)note='Good catch! '+issue.evidence[1]}
+   if(k===0){advance();sound('win');if(j===2&&!detours[id])note='Good catch! '+issue.evidence[1]}
    else alert(j,['Try the message again. Listen for what changed.',issue.hint,'Look in your notebook. Which fact actually tests BOLT’s idea?'][j]);
    break;
  }

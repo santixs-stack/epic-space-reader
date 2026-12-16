@@ -68,3 +68,63 @@ function labView(i,[a,b],done){
  ][i];
  return `<svg class="trial"  viewBox="0 0 320 140" stroke="#0a1121" stroke-width="3" stroke-linecap="round" role="img" aria-label="${issues[i].topic} experiment. ${state}">${scene}</svg>`;
 }
+
+// Mapped detours. A robot moves through adjacent cells and picks up two items
+// in story order. Movement and backtracking are free. No time or speed score.
+const detours={
+ 3:{
+  title:'The birthday bouncer',
+  story:'The hatch is open, but a party robot is guarding the cake! It follows vibrations. BOLT must cross on quiet foam, start the noisy drum to distract it, then grab the cake and head out. The metal tiles will give him away.',
+  map:['..XG','X.X.','D..C','SX..'],
+  first:'Drum',second:'Cake',safe:'Foam',hazard:'Metal',
+  fail:'CLANG! The robot heard that. Try the foam tiles.',
+  win:'BOOM BOOM! The robot dances to the drum. BOLT makes his escape with the cake.',row:0
+ },
+ 7:{
+  title:'Escape from Big Fin',
+  story:'A giant fish is blocking the tank exit. Guide BOLT through the clear water. First get algae to lure the little shrimp. Then collect a shrimp to lure Big Fin away from the exit. Stay out of the nets!',
+  map:['..DG','.XX.','..X.','S..C'],
+  first:'Algae',second:'Shrimp',safe:'Water',hazard:'Net',
+  fail:'SNAG! That net grabbed BOLT. Swim around it.',
+  win:'Big Fin follows the shrimp away. BOLT slips past with a new friend on his head.',row:1
+ },
+ 11:{
+  title:'The loop that ate Tuesday',
+  story:'A time glitch is making copies of BOLT. To send them home, cross the solid tiles and find the mirror. Take it to the lamp to turn the beam toward the gate. Step through the exit. Cracked tiles send you back in time.',
+  map:['D.XG','X..C','..X.','S.X.'],
+  first:'Mirror',second:'Lamp',safe:'Solid',hazard:'Crack',
+  fail:'ZWOOP! A cracked tile sent you back one move.',
+  win:'The beam finds the gate. The extra BOLTs zoom home. Now there is only one BOLT. Probably.',row:2
+ }
+};
+function journey(id,path){
+ const d=detours[id];
+ let pos=12,step=0,error='';
+ if(!d)return {pos,step,error};
+ for(const next of path){
+   const row=Math.floor(next/4);
+   if(step===3||!integer(next,15)||Math.abs(pos%4-next%4)+Math.abs(Math.floor(pos/4)-row)!==1){
+     error='Move one tile at a time. Try a glowing edge next to BOLT.';break;
+   }
+   const symbol=d.map[row][next%4];
+   if(symbol==='X'){error=d.fail;break}
+   if(symbol==='C'&&!step){error='Hold on! What do you need before the '+d.second.toLowerCase()+'?';break}
+   if(symbol==='G'&&step<2){error='The exit needs both steps. Check the mission again.';break}
+   if(symbol==='D'&&!step) step=1;
+   if(symbol==='C'&&step===1) step=2;
+   if(symbol==='G') step=3;
+   pos=next;
+ }
+ return {pos,step,error};
+}
+function battle(id,path){
+ const d=detours[id],{pos,step}=journey(id,path);
+ const names={S:'Start',D:d.first,C:d.second,G:'Exit',X:d.hazard,'.':d.safe};
+ if(step===3)return `<div class="split">${pic(d.row*3+2,'gags','BOLT celebrates')}<div><small>BOSS CLEARED</small><h2>${d.title}</h2><p>${d.win}</p>${cta('escape','Back to the story')}</div></div>`;
+ const board=d.map.join('').split('').map((v,i)=>{
+   const here=pos===i,near=Math.abs(pos%4-i%4)+Math.abs(Math.floor(pos/4)-Math.floor(i/4))===1;
+   const label=here?'BOLT':names[v];
+   return btn('step:'+i,here?pic(1,'cast','BOLT'):label,'tile tile'+v+(near?' near':'')+(here?' robot':''),`aria-label="${label} • row ${1+Math.floor(i/4)}, column ${1+i%4}"`);
+ }).join('');
+ return `<div class="split"><div><small>BOSS ROOM • ${step} / 2 TASKS</small><h2>${d.title}</h2><p>${d.story}</p><b>Tap a tile next to BOLT to move.</b></div><div><div class="board">${board}</div><div class="controls">${btn('undo','Undo')}${btn('restart','Start over')}</div></div></div>`;
+}
