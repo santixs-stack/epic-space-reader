@@ -1,0 +1,136 @@
+// Run node integration.cjs . stress probes for the full simulated playthrough.
+// Only emitted button labels select actions. game storage never touches a browser.
+const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path');
+const dist = path.resolve(process.argv[2] || '.');
+const html = fs.readFileSync(path.join(dist,'index.html'),'utf8');
+const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(([,src])=>new vm.Script(fs.readFileSync(path.join(dist,src),'utf8'),{filename:src}));
+let checks=0, clicks=0, loads=0, completed=0, ui;
+function check(ok,msg) { checks++; if(!ok) throw Error(msg+' \n'+ (ui?.what()||'')) }
+check(html.includes('id="game"')&&html.includes('id="popup"')&&scripts.length>0,'Game entry point');
+const text = html=>html.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+function makeUI(storage={},mode='silent'){
+  loads++;
+  const events={},speech=[],game={innerHTML:''},popup={innerHTML:'',open:false,showModal(){this.open=true},close(){this.open=false}};
+  const strip={scrollBy(){},children:Array.from({length:12},(_,i)=>({offsetLeft:i*100})),offsetLeft:0,clientWidth:360};
+  const document={hidden:false,documentElement:{classList:{toggle(){}}},querySelector(s){return {'#game':game,'#popup':popup,'#feedback':{scrollIntoView(){}},'.strip':strip}[s]},addEventListener(e,fn){events[e]=fn}};
+  const room={addEventListener(e,fn){events['window:'+e]=fn},setTimeout(){return 1},clearTimeout(){},scrollTo(){},clearInterval(){},setInterval(){return 1},document,localStorage:{removeItem(k){if(mode==='blocked')throw Error('blocked');delete storage[k]},getItem(k){if(mode==='blocked')throw Error('blocked');return storage[k]||null},setItem(k,v){if(mode==='blocked')throw Error('blocked');storage[k]=v}}};
+  if(mode==='voice'||mode==='voiceError'){
+    room.SpeechSynthesisUtterance=class {constructor(t){this.text=t}};
+    room.speechSynthesis={getVoices(){return [{lang:'en-US',localService:true,default:true,name:'Dummy voice'}]},speak(u){speech.push(u);u.onstart?.();if(mode==='voiceError')u.onerror()},cancel(){}};
+  }
+  room.window=room;
+  const box=vm.createContext(room);
+  scripts.forEach(s=>s.runInContext(box));
+  const body=()=>popup.open?popup.innerHTML:game.innerHTML;
+  const what=()=>text(body());
+  function buttons(){return [...body().matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(([,attrs,h])=>({
+    label:attrs.match(/aria-label="([^"]+)"/)?.[1]||text(h)||h.match(/aria-label="([^"]+)"/)?.[1],
+    dataset:{do:attrs.match(/data-do="([^"]+)"/)?.[1]},isConnected:true
+  }))}
+  function has(needle){return buttons().find(b=>typeof needle==='string'?b.label===needle:needle.test(b.label))}
+  function click(...targets){for(const needle of targets){
+    const button=has(needle);
+    check(button,'No button '+String(needle)+' visible. Choices '+buttons().map(b=>b.label));
+    clicks++;
+    events.click({target:{closest(s){return s==='button[data-do]'?button:null}}});
+  }}
+  return {storageEvent(key,oldValue){events['window:storage']?.({storageArea:room.localStorage,key,oldValue,newValue:storage[key]??null})},click,buttons,what,speech,has,storage,contains:(s)=>check(what().includes(s),'Missing text '+s),raw:body,hidden(){document.hidden=true;events.visibilitychange();document.hidden=false}};
+}
+// Clues and intended event sequences selected from the stories, with no access to game state or index keys.
+const scenarios=[
+ ['Missing Experiment','travel pod','Air intake',['Lift pod'],['Fan','Lift pod'],'Loose pages',['fan started','against a screen','collar flashed','inside a sandwich']],
+ ['Silent Boom','ship touched','Metal rail',['Tap rail'],['Slide speaker','Tap rail','Tap rail','Tap rail'],'only after',['beacon broke','through metal','note about beans','raced through']],
+ ['Frozen Garden','working light','Grow lamp',['Grow'],['Lamp','Grow'],'light energy',['tray sat','restored light','New leaves','colder room']],
+ ['Turnaround Beam','upper one','Flat mirror',['Scan'],['Turn mirror','Turn mirror','Scan'],'Tilting the mirror',['beam missed','mirror redirected','key fell','by making it brighter']],
+ ['Key Below','Steel clips','Magnetic crane',['Lift'],['Move right','Height','Lift'],'magnet lifted clips',['wrapped steel','pulled it up','damp cabinet','brass token']],
+ ['Last Drop','cold pipe','Cooling plate',['Collect'],['Plate','Drain','Collect'],'Drops formed',['leave the tray','surface formed','caught the drops','escaped through']],
+ ['Lights Out','lamp works','Switch board',['Test'],['Red switch','Blue switch','Test'],'One break',['lamp went dark','closed the gaps','hungry tank','broken lamp']],
+ ['Shrimp Trouble','removed the green fuzz','Algae nursery',['Fish'],['Algae','Shrimp','Fish'],'more fish would need',['scrubbed away','lost their food','rebuilt the chain','Extra fish']],
+ ['One Giant Hop','Mass','Hook gauge',['Lift'],['Mass','Mass','Force','Lift'],'seal held',['weighed less','same mass','moving stripe','vanished in transit']],
+ ['Hide and Squeak','footsteps','Striped boxes',['Count'],['Mat','Freeze frame','Count'],'outline shows',['stripe blinked','plain mat','tomorrow’s date','thin air']],
+ ['Solar Soup','local cable','Dock cable',['Send'],['Save','Wait','Send'],'cable and lights',['flare disrupted','local message','after the alert','lights went out']],
+ ['Other Me','Aim the beam','Lamp circuit',['Aim mirror'],['Close loop','Aim mirror','Tap rail × 3'],'without the socks',['explained the missing','powered the lamp','brought the crew','socks powered']]
+];
+const num=i=>String(i+1).padStart(2,'0');
+function choice(fragment,wrong){
+ const choices=ui.buttons().filter(b=>/^[ABC] /.test(b.label));
+ check(choices.length===3&&choices.filter(b=>b.label.includes(fragment)).length===1,'Unclear answer '+fragment);
+ if(wrong)for(const b of choices.filter(b=>!b.label.includes(fragment))) {ui.click(b.label);check(/role="status">[^<]+</.test(ui.raw()),'Expected wrong-answer hint')}
+ ui.click(choices.find(b=>b.label.includes(fragment)).label);
+}
+
+function play(i,wrong=false,reload=false){
+ const [title,radio,spot,fail,trial,proof,recap]=scenarios[i];
+ const resume=()=>{if(reload){ui=makeUI(ui.storage);ui.click('Resume issue '+num(i))}};
+ ui.contains(title);
+ if(wrong){
+   ui.click('Flip gag!','Flip!');ui.contains('SPLAT!');ui.click('Close','Notebook');ui.contains('Opening panel');check(!ui.what().includes('Radio message'),'Spoiler');ui.click('Close');
+ }
+ ui.click('Incoming call');check(!ui.has(/^[ABC] /),'Question shown before listening');
+ ui.click('Listen');
+ if(wrong){
+   ui.contains('Radio text is available');ui.click('Hide text','Read instead');resume();ui.contains('Incoming signal');
+ }else{check(ui.speech.at(-1)?.text.length>20,'Radio voice');ui.speech.at(-1).onend()}
+ choice(radio,wrong);ui.contains('FIELD LOG');ui.click('Investigate');
+ if(wrong){ui.click('Reread clues');ui.contains('Dr. Reyes’ notes');ui.click('Close')}
+ choice(spot,wrong);
+ if(wrong){
+   ui.click(...fail);check(!ui.has('Tell BOLT')&&/role="status">[^<]+</.test(ui.raw()),'Wrong lab attempt');
+   resume();ui.click('Notebook');ui.contains('What we found');ui.click('Close')
+ }
+ for(const t of trial){check(!ui.has('Tell BOLT'),'Early lab success');ui.click(t)}
+ ui.click('Tell BOLT');choice(proof,wrong);ui.click('Build the recap');
+ const pick=j=>ui.click(new RegExp('^[+123] .*'+recap[j]));
+ if(wrong){
+   resume();ui.click('Reread clues');ui.contains('Last panel');ui.click('Close');
+   pick(1);pick(1);ui.contains('0 / 3 panels');pick(3);pick(1);pick(2);ui.click('Check my story');ui.contains('never happened. Reread');
+   pick(1);pick(0);pick(2);ui.click('Check my story');ui.contains('Which one happened first?');
+ }
+ pick(0);pick(1);pick(2);ui.click('Check my story');ui.contains('Issue solved!');
+ check(ui.what().includes('Plus a foil cover')===!wrong,'Unexpected foil');
+ ui.click('Play recap');
+ if(!wrong)check(recap.slice(0,3).every(v=>ui.speech.at(-1).text.includes(v)),'Recap missing events');
+ completed++;
+}
+ui=makeUI();
+ui.contains('0 / 12 solved');ui.click('Later issues','Earlier issues',/Other Me/);ui.contains('Finish issue 11');ui.click('Play issue 01');
+for(let i=0;i<12;i++){
+ play(i,true,true);
+ ui.click('My cabin');ui.contains('Foil covers • 0/12');check(!!ui.has('Open the alternate art page')===(i>=2),'Bonus gating');
+ ui.click('Close',i===11?'Back to shelf':'Next issue');
+}
+ui.contains('12 / 12 solved');ui.click('Reading progress');ui.contains('Radio details 0 / 12');ui.contains('0/4 first try');ui.contains('1 lab retries');ui.click('Close');
+ui=makeUI(ui.storage,'voice');
+for(let i=0;i<12;i++){
+ ui.click(new RegExp(scenarios[i][0]));play(i);
+ ui.click('My cabin');ui.contains('Foil covers • '+(i+1)+'/12');ui.click(new RegExp(scenarios[i][0]));ui.contains('Foil #'+num(i));ui.click('Back to cabin','Close','Comic shelf');
+}
+ui=makeUI(ui.storage,'voice');ui.click('Reading progress');ui.contains('Radio details 0 / 12');ui.contains('4/4 first try');ui.click('Close','My cabin',/Moon mug/,/Moon mug/,'Open the alternate art page','Back to cabin','Close','Replay finale');ui.contains('Other Me');ui.click('Comic shelf');
+console.log({checks,clicks,loads,completed});
+if(process.argv.includes('stress')){
+ for(let j=0;j<97;j++){ui.click('Replay finale');play(11);ui.click('Back to shelf')}
+ ui.click('Reading progress');ui.contains('Radio details 0 / 12');ui.click('Close')
+}
+ui.click('Settings',/Bigger type/,/Music/,/Sound effects/,'Reset this device','Keep playing','Reset this device','Erase my save');
+ui=makeUI(ui.storage);ui.contains('0 / 12 solved');
+ui=makeUI({},'blocked');ui.contains('Temporary session');
+ui=makeUI({},'voiceError');ui.click('Play issue 01','Incoming call','Listen');ui.contains('Radio text is available');
+ui=makeUI({},'voice');ui.click('Play issue 01','Incoming call','Listen');ui.hidden();ui.speech.at(-1).onerror();check(!ui.has('Hide text'),'Stale voice error');
+console.log({checks,clicks,loads,completed});
+
+if(process.argv.includes('probes')){
+ let probe=makeUI();probe.click('Play issue 01','Incoming call','Read instead');ui=probe;choice('travel pod');ui.click('Investigate');choice('Air intake');ui.click('Fan');ui.contains('Fan off');
+ ui=makeUI(ui.storage);ui.click('Resume issue 01');check((ui.what().includes('Fan off')),'After reload, Fan off saved?');
+ if(!ui.what().includes('Fan off'))ui.click('Fan');
+ ui.click('Lift pod');ui.contains('Tell BOLT');ui=makeUI(ui.storage);ui.click('Resume issue 01');check((!!ui.has('Tell BOLT')),'After reload, solved lab saved?');
+ if(!ui.has('Tell BOLT')){if(!ui.what().includes('Fan off'))ui.click('Fan');ui.click('Lift pod')}
+ ui.click('Tell BOLT');choice('Loose pages');ui.click('Build the recap',/fan started/,/against a screen/);ui.contains('2 / 3 panels');ui=makeUI(ui.storage);ui.click('Resume issue 01');check((ui.what().includes('2 / 3 panels')),'After reload, panel selections saved?');
+ ui=makeUI({},'voice');ui.click('Play issue 01','Incoming call','Listen');check(!(!!ui.has(/^[ABC] /)),'Before speech ends, answers visible?');ui.hidden();check(!(!!ui.has(/^[ABC] /)),'After cancelling speech, answers visible?');
+ ui=makeUI();ui.click('Play issue 01','Incoming call');const stale=makeUI(ui.storage),old={...ui.storage};ui.click('Settings','Reset this device','Erase my save');ui.contains('0 / 12 solved');for(const key of new Set([...Object.keys(old),...Object.keys(ui.storage)]))if(old[key]!==ui.storage[key])stale.storageEvent(key,old[key]);if(stale.has('Resume issue 01'))stale.click('Resume issue 01');const same=makeUI(ui.storage);check(!(!!same.has('Resume issue 01')),'Stale save reappears?');
+}
+
+
+ui=makeUI({},'voice');ui.click('Play issue 01','Incoming call','Listen');
+check(!ui.has(/^[ABC] /),'Premature voice credit');ui.speech.at(-1).onend();
+check(!!ui.has(/^[ABC] /),'Completed voice should show choices');
+console.log('Regression paths passed.');

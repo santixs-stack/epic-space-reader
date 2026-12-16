@@ -1,0 +1,70 @@
+// Compact simulations. A successful trial stays visible until the reader moves on.
+const labs = [
+ ["Free the pod. Stop the pull, then lift the pod off the screen.",["Fan","Lift pod"],"The air stops pushing. Pickle is free!","The moving air is still pushing the pod against the screen."],
+ ["Connect the speaker to the rail. Then tap back three times.",["Slide speaker","Tap rail"],"Three vibrations traveled down the solid rail.","The speaker needs to touch the rail first."],
+ ["Give the beans light and water. Run the garden for a week.",["Lamp","Water","Grow"],"A week later, the leaves can make sugars again.","Keep the soil damp and give the leaves light."],
+ ["Turn the mirror to light up the TOP sensor. Then scan.",["Turn mirror","Scan"],"The reflected beam hits the upper sensor!","That beam misses the top sensor. Follow the red line."],
+ ["Move the magnet over the key. Lower it close, then lift.",["Move right","Height","Lift"],"The steel key rises through the gap.","Line up the magnet with the middle slot. Get close enough to pull the key."],
+ ["Collect drops. Cool the plate and point the drain at the tank.",["Plate","Drain","Collect"],"The vapor cools into drops. The tank fills!","Look for drops on a cold plate, then check where they fall."],
+ ["Complete the loop to light the signal. Test the lamp.",["Red switch","Blue switch","Test"],"No gaps! Current flows through the whole loop.","Trace the whole loop. Is either switch still open?"],
+ ["Rebuild the tank. Add the food source first, then each animal that eats it.",["Fish","Algae","Shrimp"],"Light feeds the algae. Shrimp eat algae. Fish eat shrimp.","Add what this creature eats before adding it."],
+ ["Set the cargo mass and the hook reading on the Moon. On Earth it was 6 kg and 6 bars.",["Mass","Force","Lift"],"Same 6 kg of matter. Only one bar of force!","The seal held. Divide the Earth force by six and keep all the matter."],
+ ["Make the newts easy to spot. Freeze a clear picture on a plain mat.",["Mat","Freeze frame","Count"],"Two sets of stripes, two little newts!","Use a plain background and freeze their movement."],
+ ["Radio is down. Save the message, wait for clear skies, then transmit.",["Send","Save","Wait"],"Earth received the whole saved message.","Keep the message safe before you wait. Send after the alert clears."],
+ ["Rebuild the gate using the order from the radio message.",["Aim mirror","Tap rail × 3","Close loop"],"Three tests, three successes. Welcome home!","Check the signal. The mirror needs light. The rail comes last."]
+];
+const chains={7:[1,2,0],10:[1,2,0],11:[2,0,1]};
+function attempt(i,v,k){
+ const chain=chains[i];
+ if(chain){
+   if(k!==chain[v[0]]) return -1;
+   return ++v[0]===3?1:0;
+ }
+ if(k===labs[i][1].length-1){
+   if(i===1 && v[0]) return ++v[1]===3?1:0;
+   const [a,b]=v;
+   const pass={0:a,2:a&&!b,3:a===2,4:a===1&&b,5:a&&b,6:a&&b,8:a===2&&b===1,9:a&&b};
+   return pass[i]?1:-1;
+ }
+ if(i===9&&k===0)v[1]=0;
+ v[k]=(v[k]+1)%([3,8].includes(i)||(i===4&&k===0)?3:2);
+ if(i===1) v[1]=0;
+ return 0;
+}
+function labView(i,[a,b],done){
+ const box=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="5"/>`;
+ const line=(d,c='#fff',w=5)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
+ const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+ const label=(x,y,t,c='#fff')=>`<text x="${x}" y="${y}" fill="${c}" stroke="none" text-anchor="middle" font-size="15" font-weight="bold">${t}</text>`;
+ const gold='#ffda37', blue='#45edff',green='#a1ec39', red='#ff6745', gray='#a2b6cd';
+ const seq=Array.from({length:3},(_,j)=>j);
+ let scene='';
+ if(chains[i]){
+   scene=seq.map(j=>box(9+102*j,40,98,58,j<a?green:'#415281')+label(58+102*j,74,j<a?labs[i][1][chains[i][j]]:j+1,j<a?'#13132a':'white')).join('');
+ }else switch(i){
+ case 0:{
+   const x=done?120:209;
+   scene=box(232,12,65,110,gray)+seq.map(j=>box(238,30+29*j,51,13,'#253456')).join('')+
+   dot(x,70,23,green)+dot(x-9,66,5,'white')+dot(x+8,66,5,'white')+
+   (a?'':seq.map(j=>line('M30 '+(38+j*30)+' h125 l-11 -8 m11 8 l-11 8',blue)).join(''))+label(82,126,a?'Fan off':'Fan on');
+   break;
+ }
+ case 1:scene=box(30,79,260,14,gray)+box(51,a?42:8,53,37,gold)+seq.map(j=>dot(150+j*50,59,12,b>j?blue:'#334875')).join('')+label(160,120,a?'Taps: '+b+' / 3':'Speaker loose');break;
+ case 2:scene=box(100,6,120,15,a?gold:gray)+(a?line('M125 26l-15 20 M160 26v20 M195 26l15 20',gold):'')+box(115,92,90,38,'#b95936')+line('M160 90v-28',green)+dot(149,64,done?16:9,green)+dot(171,60,done?16:9,green)+label(56,87,b?'Dry':'Damp',b?red:blue)+label(264,87,a?'Lit':'Dark');break;
+ case 3:scene=box(142,5,36,16,a===2?green:gray)+label(221,18,'TOP')+box(142,118,36,16,a===0?gold:gray)+line('M14 70H160'+['V115','H299','V24'][a],red,4)+line(['M137 47l46 46','M130 70h60','M137 93l46 -46'][a],blue,8);break;
+ case 4:scene=seq.map(j=>box(14+j*102,92,87,38,gray)).join('')+label(56,117,'Brass','#111')+label(262,117,'Plastic','#111')+label(160,done?80:117,'Key',done?gold:'#111')+line('M'+(57+a*102)+' 0v'+(b&&!done?52:10))+box(30+a*102,b&&!done?52:10,54,32,red)+label(57+a*102,b&&!done?74:32,b?'Low':'High');break;
+ case 5:scene=box(54,8,212,19,a?blue:red)+line(b?'M160 28l65 38':'M160 28L90 66',gray,8)+box(48,91,87,38,'#714166')+box(182,91,87,38,done?blue:'#29355c')+label(92,115,'Boot')+label(225,115,'Tank')+(a?dot(b?225:90,78,7,blue):'')+label(32,22,a?'Ice':'Hot');break;
+ case 6:scene=line('M160 115H40V41H85 M124 41H197 M236 41H280V115H160',a&&b?gold:gray)+line(a?'M85 41H124':'M85 41L118 13',red,8)+line(b?'M197 41H236':'M197 41L230 13',blue,8)+dot(160,41,24,a&&b?gold:gray)+box(125,99,70,31,green)+label(160,120,'−    +','#111');break;
+ case 8:scene=label(80,30,'Cargo mass')+label(236,30,'Hook force')+box(20,45,120,72,'#283866')+box(180,45,120,72,'#283866')+label(80,87,[1,3,6][a]+' kg',gold)+label(240,87,[6,1,3][b]+' bars',blue);break;
+ case 9:scene=box(10,5,300,130,a?'#fef2ca':green)+(a?'':Array.from({length:15},(_,j)=>line('M'+(18+j*20)+' 9v122','#558925',10)).join(''))+`<g class="${b?'':'wiggle'}">`+[80,193].map(x=>box(x,53,53,30,green)+line('M'+(x+11)+' 56v24 m11 -24v24','#558925')+dot(x+44,63,5,'white')).join('')+'</g>'+label(160,120,b?'Frozen':'Moving','#101536');break;
+ }
+ const state=[
+  a?'Fan off':'Fan on', (a?'Attached':'Loose')+', taps '+b,
+  (a?'Lit':'Dark')+(b?', dry':', damp'), ['Down','Straight','Up'][a],
+  ['Left','Center','Right'][a]+(b?', low':', high'), (a?'Cold':'Warm')+(b?', tank':', boot'),
+  'Red '+(a?'closed':'open')+', blue '+(b?'closed':'open'), a+' steps complete',
+  [1,3,6][a]+' kilograms, '+[6,1,3][b]+' bars', (a?'Plain':'Striped')+(b?', frozen':', moving'),
+  a+' steps complete',a+' steps complete'
+ ][i];
+ return `<svg class="trial"  viewBox="0 0 320 140" stroke="#0a1121" stroke-width="3" stroke-linecap="round" role="img" aria-label="${issues[i].topic} experiment. ${state}">${scene}</svg>`;
+}
