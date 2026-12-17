@@ -8,12 +8,12 @@ let checks=0, clicks=0, loads=0, completed=0, ui;
 function check(ok,msg) { checks++; if(!ok) throw Error(msg+' \n'+ (ui?.what()||'')) }
 check(html.includes('id="game"')&&html.includes('id="popup"')&&scripts.length>0,'Game entry point');
 const text = html=>html.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
-function makeUI(storage={},mode='silent'){
+function makeUI(storage={},mode='silent',search=''){
   loads++;
   const events={},on=(name,fn)=>{(events[name]??=[]).push(fn)},fire=(name,e)=>events[name]?.forEach(fn=>fn(e)),speech=[],game={innerHTML:''},popup={innerHTML:'',open:false,showModal(){this.open=true},close(){this.open=false}};
   const strip={scrollBy(){},children:Array.from({length:12},(_,i)=>({offsetLeft:i*100})),offsetLeft:0,clientWidth:360};
   const document={hidden:false,documentElement:{classList:{toggle(){}}},querySelector(s){return {'#game':game,'#popup':popup,'#feedback':{scrollIntoView(){}},'.strip':strip}[s]},addEventListener(e,fn){on(e,fn)}};
-  const room={addEventListener(e,fn){on('window:'+e,fn)},setTimeout(){return 1},clearTimeout(){},scrollTo(){},clearInterval(){},setInterval(){return 1},document,localStorage:{removeItem(k){if(mode==='blocked')throw Error('blocked');delete storage[k]},getItem(k){if(mode==='blocked')throw Error('blocked');return storage[k]||null},setItem(k,v){if(mode==='blocked')throw Error('blocked');storage[k]=v}}};
+  const room={location:{search},addEventListener(e,fn){on('window:'+e,fn)},setTimeout(){return 1},clearTimeout(){},scrollTo(){},clearInterval(){},setInterval(){return 1},document,localStorage:{removeItem(k){if(mode==='blocked')throw Error('blocked');delete storage[k]},getItem(k){if(mode==='blocked')throw Error('blocked');return storage[k]||null},setItem(k,v){if(mode==='blocked')throw Error('blocked');storage[k]=v}}};
   if(mode==='voice'||mode==='voiceError'){
     room.SpeechSynthesisUtterance=class {constructor(t){this.text=t}};
     room.speechSynthesis={getVoices(){return [{lang:'en-US',localService:true,default:true,name:'Dummy voice'}]},speak(u){speech.push(u);u.onstart?.();if(mode==='voiceError')u.onerror()},cancel(){}};
@@ -165,4 +165,10 @@ if(process.argv.includes('probes')){
 ui=makeUI({},'voice');ui.click('Play issue 01','Next page','Incoming call','Listen');
 check(!ui.has(/^[ABC] /),'Premature voice credit');ui.speech.at(-1).onend();
 check(!!ui.has(/^[ABC] /),'Completed voice should show choices');
+const player={...ui.storage,'outpost13.bookmarks':'{"0":2}'};
+const snapshot=JSON.stringify(player);
+ui=makeUI(player,'voice','?build=release&practice=1');
+ui.contains('Practice mode');ui.click('Play issue 01');play(0);
+ui.click('Settings','Reset practice','Erase my save');ui.contains('0 / 12 solved');
+check(JSON.stringify(player)===snapshot,'Practice altered the regular player save');
 console.log('Regression paths passed.',{checks,clicks,loads,completed});

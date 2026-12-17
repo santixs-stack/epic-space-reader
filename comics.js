@@ -180,6 +180,7 @@ const markKey='outpost13.bookmarks';
 let marks={};
 function loadMarks(){
  marks={};
+ if(practice)return;
  try{
    const data=JSON.parse(localStorage.getItem(markKey));
    issues.forEach((_,i)=>{if(integer(data?.[i],6))marks[i]=data[i]});
@@ -187,6 +188,7 @@ function loadMarks(){
 }
 function bookmark(i,n){
  marks[i]=n;
+ if(practice)return;
  try{localStorage.setItem(markKey,JSON.stringify(marks))}catch{}
 }
 function art(i,n,description){
@@ -279,7 +281,7 @@ function chapterLabel(){
  return 'Page '+seen()+' / '+pageCount(id);
 }
 function comicHeader(){
- return '<header>'+btn('exitbook',icon('prev')+(reader.finished?'Close comic':'Return to game'),'navtext')+'<nav>'+btn('large','Aa','navtext','aria-label="Toggle text size"')+tool('home','home','Comic shelf')+'</nav></header>';
+ return '<header>'+btn('exitbook',icon('prev')+(reader.finished?'Close comic':'Return to game'),'navtext reader-back')+'<nav>'+btn('large','Aa','navtext','aria-label="Toggle text size"')+tool('home','home','Comic shelf')+'</nav></header>';
 }
 document.addEventListener('keydown',e=>{
  if(!reader||pop.open||e.altKey||e.ctrlKey||e.metaKey)return;

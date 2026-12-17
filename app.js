@@ -1,6 +1,8 @@
 'use strict';
 const game=document.querySelector('#game'), pop=document.querySelector('#popup');
 const KEY='outpost13.v1';
+// A parent can play a fresh session without reading or changing a child's progress.
+const practice=/(?:^|[?&])practice=1(?:&|$)/.test(window.location?.search||'');
 const num=i=>String(i+1).padStart(2,'0');
 const skills=['Radio details','Inference','Text evidence','Event order'];
 const clean=()=>({cleared:0,runs:{},history:[],first:[],audio:true,music:false,large:false,decor:[],foil:[]});
@@ -21,6 +23,7 @@ function resume(v,i){
 }
 function restore(){
  const out=clean();
+ if(practice)return out;
  try{
    const data=JSON.parse(localStorage.getItem(KEY));
    if(!data||!integer(data.cleared,12)) return out;
@@ -44,6 +47,7 @@ loadMarks();
 let save=restore();
 function persist(){
  if(id>=0&&run.page<8)Object.assign(run,{selected,values,solved:!!solved});
+ if(practice)return;
  try{localStorage.setItem(KEY,JSON.stringify(save))}catch{temporary=true}}
 let id=-1, run, issue, note='',selected=[],values=[0,0],solved=false,orders={},revealed=false;
 let audio,beat,voice,modalType='',speechID=0;
@@ -167,7 +171,7 @@ function progress(){
  <div class="metric">Radio without transcript ${rate(audioOnly,0)}</div>
  <p>${first.length?'':'Finish an issue to see results. '}These are game results, not a reading level. Rereading is encouraged.</p>
  <h3>Recent trips</h3>${save.history.slice(-8).reverse().map(h=>`<p>#${num(h.id)} • ${h.miss.filter(n=>!n).length}/4 first try • ${h.reviews} rereads • ${h.tries} lab ${h.tries===1?'retry':'retries'} • ${h.read?'transcript':h.heard?'audio played':'no radio'}</p>`).join('')}
- <p>Stored in this browser on this device. Anyone using this profile can see the results. No account required.</p>`);
+ <p>${practice?'Practice results disappear when you reload.':'Stored in this browser on this device. Anyone using this profile can see the results. No account required.'}</p>`);
 }
 function cabin(){
  const toys=['☕','☄️','🪴','💡','🏗️','🐠','⚡','🦐','🪨','🦎','☀️','🏆'];
@@ -230,12 +234,12 @@ function render(write=true){
  }
  if(write)persist();
  document.documentElement.classList.toggle('large',save.large);
- game.innerHTML=header()+(temporary?'<div class="warn">Temporary session. Progress may be lost when this page closes.</div>':'')+(id<0?home():`
+ game.innerHTML=header()+(practice?'<div class="warn">Practice mode • Nothing is saved. Reload to start over.</div>':temporary?'<div class="warn">Temporary session. Progress may be lost when this page closes.</div>':'')+(id<0?home():`
  <main class="reader"><div class="chapter"><b>#${num(id)} &nbsp; ${issue.title}</b><span>${chapterLabel()}</span></div><div class="meter"><div style="width:${run.page===8?100:run.page===7?96:seen()/(pageCount(id)+1)*100}%"></div></div><section class="paper">${stage()}<div id="feedback" role="status">${note}</div></section><footer>${btn('home',icon('book')+' Comic shelf','link')}${run.page<8?btn('browse','Read from start','link'):''}${btn('journal','Reread clues','link')}</footer></main>`);
  if(id<0&&save.cleared>2){const strip=document.querySelector('.strip');strip.scrollLeft=strip.children[Math.min(11,save.cleared)-1].offsetLeft-strip.offsetLeft}
 }
 function settings(){
- modal('Settings',`<div class="choices">${[['audio','Sound effects'],['music','Music'],['large','Bigger type']].map(([k,s])=>btn(k,s+' • '+(save[k]?'On':'Off'))).join('')}${btn('parents','Reading progress')}${btn('reset','Reset this device')}</div><p>Radio, comic and recap voices use your device’s speech feature when you tap play. Text is always available.</p>`,'settings');
+ modal('Settings',`<div class="choices">${[['audio','Sound effects'],['music','Music'],['large','Bigger type']].map(([k,s])=>btn(k,s+' • '+(save[k]?'On':'Off'))).join('')}${btn('parents','Reading progress')}${btn('reset',practice?'Reset practice':'Reset this device')}</div><p>Radio, comic and recap voices use your device’s speech feature when you tap play. Text is always available.</p>`,'settings');
 }
 function advance(){
  stopVoice();quiet();run.page++;note='';values=[0,0];solved=false;revealed=false;selected=[];
@@ -357,7 +361,7 @@ function action(a){
    if(pop.open)settings();break;
  case 'reset':return modal('Erase progress?','<p>This clears stories, results and souvenirs on this device.</p><div class="controls">'+btn('settings','Keep playing')+btn('erase','Erase my save','danger')+'</div>');
  case 'erase':
-  try{localStorage.removeItem(markKey);marks={};localStorage.removeItem(KEY)}
+  try{if(!practice){localStorage.removeItem(markKey);localStorage.removeItem(KEY)}marks={}}
   catch{return modal('Could not erase','<p>Your browser blocked storage access. Clear the site data in browser settings to remove any saved copy.</p>')}
   stopVoice();quiet();save=clean();id=-1;pop.close();return render(false);
  default:return;
@@ -377,6 +381,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&voice){stopVoice();note='';render(false)}});
 window.addEventListener('storage',e=>{
+ if(practice)return;
  if(e.key===markKey||e.key===null)loadMarks();
  if(e.key!==KEY&&e.key!==null)return;
  reader=null;

@@ -18,7 +18,7 @@
 .bookprize .pic{transform:rotate(-4deg);border:3px solid #151632;box-shadow:5px 5px 0 #14152a}
 .bookprize h2{margin:8px 0}.bookprize .primary{font-size:clamp(16px,2vw,21px)}
 .readhint{font-size:16px;color:#d7e1ff}.reader footer{flex-wrap:wrap}.reader footer .link{font-size:15px}
-@keyframes turnSheet{from{opacity:.4;transform:perspective(900px) rotateY(-10deg) translateX(10px)}to{opacity:1;transform:none}}
+@keyframes turnSheet{from{opacity:.4;transform:perspective(900px) rotateY(8deg) translateX(6px)}to{opacity:1;transform:none}}
 @keyframes stampWord{from{opacity:0;transform:rotate(-22deg) scale(.5)}to{opacity:1;transform:rotate(-9deg) scale(1)}}
 @media(prefers-reduced-motion:no-preference){
  .frame{animation:turnSheet .26s var(--delay) backwards;transform-origin:left}
@@ -57,3 +57,10 @@
 .reader .chapter span{flex-shrink:0}
 .reader .chapter b{min-width:0;overflow-wrap:anywhere}
 @media(max-width:420px){.book .chapter,.reader .chapter{font-size:16px}.book .chapter span,.reader .chapter span{font-size:14px}}
+
+header .reader-back{width:auto;max-width:none;white-space:nowrap;gap:5px}
+@media(max-width:420px){
+ header .reader-back{font-size:14px}
+ header .reader-back .ico{display:none}
+}
+.spread{overflow:clip;overflow-clip-margin:8px}
