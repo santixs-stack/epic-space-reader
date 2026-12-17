@@ -260,3 +260,57 @@ function battle(id,path){
  }).join('');
  return `<div class="split"><div><small>BOSS ROOM • ${step} / 2 TASKS</small><h2>${d.title}</h2><p>${d.story}</p><b>Tap a tile next to BOLT to move.</b></div><div><div class="board">${board}</div><div class="controls">${btn('undo','Undo')}${btn('restart','Start over')}</div></div></div>`;
 }
+
+// Targets use the same 320 by 140 coordinate system as the drawing.
+function labRig(i,v,done){
+ const display=labView(i,v,done);
+ if(done)return display;
+ if(chains[i])return '<div class="rig sequence">'+display+'</div><p class="guide">Tap a tile or drag it into the next slot.</p>';
+ const [a,b]=v;
+ const targets=[
+   [[266,71],[202,70]],[[76,a?60:26],[224,87]],[[160,23],[56,52],[185,90]],
+   [[160,70],[260,30]],[[57+a*102,b?68:26],[282,28],[160,108]],
+   [[94,22],[150,58],[257,87]],[[94,36],[223,36],[160,87]],[],
+   [[80,62],[240,62],[160,110]],[[40,70],[159,50],[280,70]]
+ ][i];
+ const knobs=targets.map(([x,y],k)=>btn('trial:'+k,k+1,'knob',
+   'style="left:'+x/3.2+'%;top:'+y/1.4+'%" aria-label="Use '+labs[i][1][k]+'"')).join('');
+ return '<div class="rig">'+display+knobs+'</div><p class="guide">Tap the numbered parts or use the controls below.</p>';
+}
+function labButtons(i){
+ return labs[i][1].map((name,k)=>btn('trial:'+k,chains[i]?name:'<span>'+(k+1)+'</span>'+name,
+  chains[i]?'blue dragTile':'blue numbered','aria-label="'+name+'"')).join('');
+}
+// Keep taps and keyboard clicks native. Only a real drag onto the diagram
+// commits a move. Cancelling a drag never submits a trial.
+let moving=null;
+document.addEventListener('pointerdown',e=>{
+ const tile=e.target.closest?.('.dragTile');
+ if(!tile||e.button!==0||!e.isPrimary||moving)return;
+ tile.setPointerCapture(e.pointerId);
+ moving={tile,x:e.clientX,y:e.clientY,pointer:e.pointerId};
+});
+function dragStep(e){
+ if(!moving||e.pointerId!==moving.pointer)return;
+ const {tile,x,y}=moving;
+ const dx=e.clientX-x,dy=e.clientY-y;
+ if(Math.hypot(dx,dy)>7)moving.started=true;
+ if(moving.started){
+   tile.style.transform='translate('+dx+'px,'+dy+'px)';
+   tile.style.zIndex='5';
+ }
+}
+function endDrag(e){
+ if(!moving||moving.pointer!==e.pointerId)return;
+ const {tile,started}=moving;
+ moving=null;
+ if(!started)return;
+ tile.style.transform='';tile.style.zIndex='';
+ if(!tile.isConnected)return;
+ const target=document.querySelector('.sequence')?.getBoundingClientRect();
+ if(e.type==='pointerup'&&target&&e.clientX>=target.left&&e.clientX<=target.right&&e.clientY>=target.top&&e.clientY<=target.bottom){
+   action(tile.dataset.do);
+ }else render(false);
+}
+document.addEventListener('pointermove',dragStep);
+for(const event of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(event,endDrag);

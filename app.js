@@ -5,7 +5,7 @@ const KEY='outpost13.v1';
 const practice=/(?:^|[?&])practice=1(?:&|$)/.test(window.location?.search||'');
 const num=i=>String(i+1).padStart(2,'0');
 const skills=['Radio details','Inference','Text evidence','Event order'];
-const clean=()=>({cleared:0,runs:{},history:[],first:[],audio:true,music:false,large:false,decor:[],foil:[]});
+const clean=()=>({cleared:0,runs:{},history:[],first:[],audio:true,music:false,large:false,focus:false,decor:[],foil:[]});
 const emptyRun=()=>({page:0,path:[],escaped:false,miss:[0,0,0,0],read:false,heard:false,reviews:0,tries:0});
 const integer=(x,n)=>Number.isInteger(x)&&x>=0&&x<=n;
 const scores=a=>Array.isArray(a)&&a.length===4&&a.every(n=>integer(n,9999));
@@ -19,7 +19,7 @@ function resume(v,i){
  const ok=Array.isArray(v.values)&&v.values.length===2&&integer(v.values[0],max)&&integer(v.values[1],i===1?3:i===8?2:1);
  const picked=Array.isArray(v.selected)&&v.selected.length<=3&&v.selected.every(x=>integer(x,3));
  const path=Array.isArray(v.path)&&v.path.length<=256&&v.path.every(n=>integer(n,15))&&!journey(i,v.path).error?v.path:[];
- return {path,escaped:v.escaped===true,values:ok?v.values:[0,0],solved:ok&&(v.solved===true||chains[i]&&v.values[0]===3),selected:picked?[...new Set(v.selected)]:[]};
+ return {path,frame:integer(v.frame,3)?v.frame:0,pin:integer(v.pin,42)?v.pin:null,escaped:v.escaped===true,values:ok?v.values:[0,0],solved:ok&&(v.solved===true||chains[i]&&v.values[0]===3),selected:picked?[...new Set(v.selected)]:[]};
 }
 function restore(){
  const out=clean();
@@ -28,7 +28,7 @@ function restore(){
    const data=JSON.parse(localStorage.getItem(KEY));
    if(!data||!integer(data.cleared,12)) return out;
    out.cleared=data.cleared;
-   for(const k of ['audio','music','large']) if(typeof data[k]==='boolean') out[k]=data[k];
+   for(const k of ['audio','music','large','focus']) if(typeof data[k]==='boolean') out[k]=data[k];
    for(const k of ['decor','foil']) if(Array.isArray(data[k]))out[k]=[...new Set(data[k].filter(x=>integer(x,out.cleared-1)))];
    out.history=records(data.history).slice(-120);
    out.first=records(data.first??data.history).filter((h,i,a)=>a.findIndex(x=>x.id===h.id)===i);
@@ -66,7 +66,7 @@ const paths={
 const icon=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[n]}"/></svg>`;
 const btn=(action,label,cls='',attr='')=>`<button type="button" data-do="${action}" class="${cls}" ${attr}>${label}</button>`;
 const tool=(a,n,t)=>btn(a,icon(n),'tool',`aria-label="${t}" title="${t}"`);
-const pic=(i,set='cast',alt='Comic panel')=>`<div role="img" aria-label="${alt}" class="pic ${set}" style="--x:${i%3*50}%;--y:${Math.floor(i/3)*((set==='cast'||set==='gags')?50:100/3)}%"></div>`;
+const pic=(i,set='cast',alt='Comic panel')=>`<div role="img" aria-label="${alt}" class="pic ${set==='cast'&&i===8?'gran':set}"  style="--x:${i%3*50}%;--y:${Math.floor(i/3)*((set==='cast'||set==='gags')?50:100/3)}%"></div>`;
 const cta=(a,s)=>btn(a,s+' '+icon('next'),'primary');
 function shuffle(name,size){
  if(!orders[name]){
@@ -83,7 +83,7 @@ function tone(f,d=.11,delay=0,g=.05){
  o.connect(v).connect(audio.destination);o.start(t);o.stop(t+d);
 }
 // Same-origin clips only. No credentials, microphone, or generation during play.
-const clipPath=key=>'o13-'+key+'.mp3';
+const clipPath=key=>'o13-'+key+(/^(bolt|quip|room)\d{2}$/.test(key)?'.wav':'.mp3');
 let effect, tapTimers=[];
 function stopEffects(){
  for(const timer of tapTimers)window.clearTimeout(timer);
@@ -127,9 +127,9 @@ function stopVoice(){
  if(old?.player)old.player.pause();
  if(old?.utterance)window.speechSynthesis?.cancel();
 }
-function panelKey(i,t,speaker){
+function panelKey(i,t,speaker,p,j){
  if(speaker==='Dr. Reyes • Gran')return 'gran'+num(i);
- if(speaker!=='BOLT')return '';
+ if(speaker!=='BOLT')return p==null?'':'cadet'+num(i)+p+j;
  if(t===issues[i].joke)return 'quip'+num(i);
  if(t===issues[i].claim)return 'bolt'+num(i);
  return 'room'+num(detours[i].row);
@@ -172,6 +172,9 @@ function narrate(parts,mode){
    if(ticket!==speechID)return;
    try{
     if(!window.speechSynthesis)return finish(false);
+    note='Recording unavailable. Using your device voice.';
+    const status=document.querySelector('#feedback');
+    if(status)status.textContent=note;
     const u=session.utterance=new SpeechSynthesisUtterance(text);
     u.lang='en-US';u.rate=.92;
     const local=window.speechSynthesis.getVoices().find(v=>v.localService&&/^en[-_]/i.test(v.lang));
@@ -183,9 +186,11 @@ function narrate(parts,mode){
   };
   if(!key||!window.Audio)return speak();
   try{
-   const player=session.player=new Audio(clipPath(key));
+   // Keep the same user-initiated media element across all panels.
+   const player=session.player=session.media??=new Audio(clipPath(key));
+   if(index>0)player.src=clipPath(key);
    const release=callback=>()=>{
-    if(ticket!==speechID||session.player!==player)return;
+    if(ticket!==speechID||session.player!==player||session.index!==index&&mode==='page')return;
     player.onended=player.onerror=null;session.player=null;
     player.pause();callback();
    };
@@ -232,6 +237,7 @@ function home(){
  <div class="subtitle">Bring the crew home</div>
  ${cta((save.cleared===12?'replay:':'open:')+current,save.cleared===12?'Replay finale':(active?'Resume':'Play')+' issue '+num(current))}
  </div></section>
+ ${missionControl()}
  <section class="shelf"><div class="row"><h2>Comic shelf</h2><span class="tally">${save.cleared} / 12 solved</span><div class="arrows">${tool('left','prev','Earlier issues')}${tool('right','next','Later issues')}</div></div>
  ${save.cleared?'<p class="readhint">Pick a solved issue to read the comic, read the book or replay the puzzles.</p>':''}<div class="strip">${issues.map((s,i)=>btn('open:'+i,`<div class="thumb">${pic(i,'issues',s.topic)}<span class="issueNo">#${num(i)}</span>${i!==save.cleared?`<span class="seal">${icon(i>save.cleared?'lock':'check')}</span>`:''}</div><strong>${s.title}</strong>`, 'issue '+(i===save.cleared?'now':''))).join('')}</div></section>
  <footer>${btn('parents',icon('stats')+' Reading progress','link')}<span>OUTPOST 13 • VOL. 1</span></footer></main>`;
@@ -242,13 +248,13 @@ function modal(title,body,type=''){
  if(!pop.open)pop.showModal();pop.scrollTop=0;
 }
 function journal(){
- return `<h3>Your mission</h3><p>${issue.mission}</p><h3>Opening panel</h3><p>${issue.intro}</p><p>${scenes[id][0]}</p>`+
- (run.page>0||run.panel?`<h3>What we noticed</h3><p>${scenes[id][2]}</p>`:'')+
+ return `<h3>Your mission</h3><p>${issue.mission}</p>${clueCard()}<h3>Opening panel</h3><p>${issue.intro}</p>${canSee(0,1)?'<p>'+scenes[id][0]+'</p>':''}`+
+ (canSee(1,1)?`<h3>What we noticed</h3><p>${scenes[id][2]}</p>`:'')+
  (run.page>=1?`<h3>Radio message</h3><p>${issue.signal}</p>`:'')+
- (run.page>=2?`<h3>Dr. Reyes’ notes</h3><p>${issue.log}</p>`:'')+
+ (canSee(2,2)?`<h3>Dr. Reyes’ notes</h3><p>${issue.log}</p>`:'')+
  (run.page>=4?`<h3>What we found</h3><p>${issue.find}</p>`:'')+
  (run.page>=5?`<h3>What changed</h3><p>${scenes[id][8]}</p>`:'')+
- (run.page>=6&&(!detours[id]||run.escaped)?`<h3>Last panel</h3><p>${issue.finish}</p>`:'');
+ (canSee(pageCount(id)-1,pages(id).at(-1).length-1)?`<h3>Last panel</h3><p>${issue.finish}</p>`:'');
 }
 function progress(){
  const first=save.first;
@@ -290,7 +296,7 @@ function flipGag(frame){
 function stage(){
  const s=issue;
  if(run.page===0)return run.panel===1?
-   sheet(1,btn('backleaf','Previous')+cta('next','Incoming call')):
+   sheet(1,(save.focus?'':btn('backleaf','Previous'))+cta('next','Incoming call')):
    sheet(0,(id?btn('previous','Previously…'):'')+cta('leaf','Next page'));
  if(run.page===2)return sheet(2,cta('next','Investigate'));
  if(run.page===4&&!run.labReady)return sheet(3,cta('lab','Try the experiment'));
@@ -313,8 +319,8 @@ function stage(){
  switch(run.page){
  case 1:return `<div class="split">${pic(8,'cast','Dr. Reyes calls')}<div><small>Incoming signal</small><h2>Gran is calling</h2><div class="controls">${btn('hear',icon('sound')+(voice?.mode==='radio'?' Stop message':run.heard?' Replay':' Listen'),'blue')}${btn('transcript',revealed?'Hide text':'Read instead')}</div>${revealed?'<p>'+s.signal+'</p>':''}${run.read||run.heard?choices(s.listen,'radio'):'<p>What does Gran want you to notice?</p>'}</div></div>`;
  case 3:return `<h2>${s.goal}</h2><div class="search" style="--x:${id%3*50}%;--y:${Math.floor(id/3)*100/3}%">${shuffle('spot',3).map((k,j)=>btn('spot:'+k,`<span>${String.fromCharCode(65+j)}</span>${s.spots[k]}`)).join('')}</div><p>Predict where to look. Your notebook has the clues.</p>`;
- case 4:return `<div class="split"><div>${pic(id,'issues',s.topic)}<p>${s.find}</p></div><div><h2>${s.place}</h2><p>${labs[id][0]}</p>${labView(id,values,solved)}<div class="controls">${solved?cta('next','Tell BOLT'):labs[id][1].map((t,k)=>btn('trial:'+k,t,'blue')).join('')}</div></div></div>`;
- case 5:return `<div class="split"><div>${pic(1,'cast','BOLT explaining his theory')}<div class="bubble">${castButton('bolt'+num(id),'BOLT')} ${s.claim}</div></div><div><small>CHECK BOLT’S THEORY</small>${choices(s.evidence,'proof')}</div></div>`;
+ case 4:return `<div class="split"><div>${pic(id,'issues',s.topic)}<p>${s.find}</p></div><div><h2>${s.place}</h2><p>${labs[id][0]}</p>${labRig(id,values,solved)}<div class="controls">${solved?cta('next','Tell BOLT'):labButtons(id)}</div></div></div>`;
+ case 5:return `<div class="split"><div>${pic(1,'cast','BOLT explaining his theory')}<div class="bubble">${castButton('bolt'+num(id),'BOLT')} ${s.claim}</div></div><div><small>CHECK BOLT’S THEORY</small>${clueCard(true)}${choices(s.evidence,'proof')}</div></div>`;
  case 7:return `<h2>Put the story back together</h2><p>Tap three events in order. One never happened. Tap a number to undo it.</p><div class="recap">${shuffle('recap',4).map(k=>btn('pick:'+k,`<b>${selected.includes(k)?selected.indexOf(k)+1:'+'}</b>${s.recap[k]}`,selected.includes(k)?'chosen':'')).join('')}</div><div class="controls">${selected.length===3?cta('submit','Check my story'):'<b>'+selected.length+' / 3 panels</b>'}</div>`;
  }
 }
@@ -329,13 +335,14 @@ function render(write=true){
  document.documentElement.classList.toggle('large',save.large);
  game.innerHTML=header()+(practice?'<div class="warn">Practice mode • Nothing is saved. Reload to start over.</div>':temporary?'<div class="warn">Temporary session. Progress may be lost when this page closes.</div>':'')+(id<0?home():`
  <main class="reader"><div class="chapter"><b>#${num(id)} &nbsp; ${issue.title}</b><span>${chapterLabel()}</span></div><div class="meter"><div style="width:${run.page===8?100:run.page===7?96:seen()/(pageCount(id)+1)*100}%"></div></div><section class="paper">${run.page===0&&!run.panel?'<div class="mission"><b>Mission</b> '+issue.mission+'</div>':''}${stage()}<div id="feedback" role="status">${note}</div></section><footer>${btn('home',icon('book')+' Comic shelf','link')}${run.page<8?btn('browse','Read from start','link'):''}${btn('journal','Reread clues','link')}</footer></main>`);
+ if(voice?.mode==='page')markSpokenPanel(voice.index);
  if(id<0&&save.cleared>2){const strip=document.querySelector('.strip');strip.scrollLeft=strip.children[Math.min(11,save.cleared)-1].offsetLeft-strip.offsetLeft}
 }
 function settings(){
- modal('Settings',`<div class="choices">${[['audio','Sound effects'],['music','Music'],['large','Bigger type']].map(([k,s])=>btn(k,s+' • '+(save[k]?'On':'Off'))).join('')}${btn('parents','Reading progress')}${btn('reset',practice?'Reset practice':'Reset this device')}</div><p>Tap a speaker to hear Gran or BOLT. Read aloud uses your device for narration. Effects can be muted separately.</p>`,'settings');
+ modal('Settings',`<div class="choices">${[['audio','Sound effects'],['music','Music'],['large','Bigger type']].map(([k,s])=>btn(k,s+' • '+(save[k]?'On':'Off'))).join('')}${btn('parents','Reading progress')}${btn('reset',practice?'Reset practice':'Reset this device')}</div><p>Tap a speaker to hear Gran or BOLT. Read aloud plays the recorded cast. If a clip cannot play, your device can read the words. Effects can be muted separately.</p>`,'settings');
 }
 function advance(){
- stopVoice();quiet();run.page++;note='';values=[0,0];solved=false;revealed=false;selected=[];
+ stopVoice();quiet();run.page++;run.frame=0;note='';values=[0,0];solved=false;revealed=false;selected=[];
  window.scrollTo(0,0);
 }
 function finish(){
@@ -368,13 +375,30 @@ function action(a){
  case 'startbook':return flip(0);
  case 'leaf':return flip(reader?Math.min(reader.idx+1,reader.limit-1):1);
  case 'backleaf':return flip(reader?Math.max(0,reader.idx-1):0);
- case 'speakleaf':
+ case 'focus':
+   save.focus=!save.focus;
+   if(!save.focus)(reader||run).frame=0;
+   persist();return render(false);
+ case 'prevpage':return flip(reader?reader.idx-1:0,true);
+ case 'frame':{
+   const book=reader||run;
+   book.frame=k;note='';window.scrollTo(0,0);return render();
+ }
+ case 'pin':
+   if(!canPin(k))return;
+   run.pin=run.pin===k?null:k;
+   pop.close();persist();return render(false);
+ case 'clues':return pickClue();
+ case 'speakleaf':{
    if(voice?.mode==='page'){stopVoice();note='';return render(false)}
-   note='Reading this page…';
-   const frames=pages(reader.i)[reader.idx];
-   const parts=window.Audio?frames.map(([,text,who])=>({text,key:panelKey(reader.i,text,who)})):[{text:frames.map(row=>row[1]).join(' ')}];
-   narrate(parts,'page');
+   const i=reader?.i??id,p=reader?.idx??k;
+   const frames=visibleFrames(i,p);
+   const parts=frames.map(([,text,who],j)=>({text,key:panelKey(i,text,who,p,j)}));
+   note=save.focus?'Reading this panel…':'Reading this page…';
+   const selectedParts=save.focus?[parts[currentFrame(frames)]]:parts;
+   narrate(window.Audio?selectedParts:[{text:selectedParts.map(row=>row.text).join(' ')}],'page');
    return render(false);
+ }
  case 'lab':case 'checkbolt':case 'room':
    run[{lab:'labReady',checkbolt:'checked',room:'beforeRoom'}[key]]=true;
    note='';window.scrollTo(0,0);break;
@@ -422,7 +446,7 @@ function action(a){
  }
  case 'undo':run.path.pop();note='';break;
  case 'restart':run.path=[];note='';break;
- case 'roomread':run.roomRead=true;window.scrollTo(0,0);break;
+ case 'roomread':run.roomRead=true;run.frame=0;window.scrollTo(0,0);break;
  case 'escape':run.escaped=true;note='';window.scrollTo(0,0);break;
  case 'hear':
   if(voice?.mode==='radio'){stopVoice();note='';break}
@@ -454,7 +478,7 @@ function action(a){
   break;
  case 'retell':
   if(voice?.mode==='recap')stopVoice();
-  else narrate([{key:'recap'+num(id),text:issue.recap.slice(0,3).join(' ')}],'recap');
+  else narrate([{key:'cadet'+num(id)+'70',text:issue.recap.slice(0,3).join(' ')}],'recap');
   return render(false);
  case 'settings':return settings();
  case 'close':pop.close();return;

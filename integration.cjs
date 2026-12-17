@@ -17,8 +17,13 @@ function makeUI(storage={},mode='silent',search=''){
   const clips=[];
   if(mode==='recordings')room.Audio=class {
     constructor(src){
-      check(/^o13-[a-z]+[0-9]*[.]mp3$/.test(src)&&fs.statSync(path.join(dist,src)).size>1024,'Missing audio '+src);
-      this.src=src;clips.push(this)
+      check(/^o13-[a-z]+[0-9]*[.](mp3|wav)$/.test(src)&&fs.statSync(path.join(dist,src)).size>1024,'Missing audio '+src);
+      this._src=src;clips.push(this)
+    }
+    get src(){return this._src}
+    set src(src){
+      check(/^o13-[a-z]+[0-9]*[.](mp3|wav)$/.test(src)&&fs.statSync(path.join(dist,src)).size>1024,'Missing audio '+src);
+      this._src=src;
     }
     play(){return {catch(){}}}
     pause(){this.paused=true}
@@ -193,11 +198,29 @@ ui=makeUI(player,'voice','?build=release&practice=1');
 ui.contains('Practice mode');ui.click('Play issue 01');play(0);
 ui.click('Settings','Reset practice','Erase my save');ui.contains('0 / 12 solved');
 check(JSON.stringify(player)===snapshot,'Practice altered the regular player save');
+ui=makeUI({},'recordings');
+ui.click('Module 01 Air lab next','One panel','Read panel');
+check(ui.clips.at(-1).src==='o13-cadet0100.mp3','Opening panel');
+ui.clips.at(-1).onended();
+check(!ui.has('Hear BOLT')&&!ui.has('Next page')&&!ui.what().includes('rock had hit'),'Leaked upcoming panel');
+ui.click('Notebook');check(!ui.what().includes('rock had hit'),'Notebook spoiler');
+ui.click('Close','Read from start','Read panel');ui.clips.at(-1).onended();
+check(!ui.has('Next panel'),'Reread spoiler');
+ui.click('Return to game','Next panel','Pin page 1 panel 2');
+ui=makeUI(ui.storage,'recordings');
+ui.click('Resume issue 01');ui.contains('Panel 2 / 3');ui.contains('Pinned');
+ui.click('Read panel');check(ui.clips.at(-1).src==='o13-cadet0101.mp3','Second panel');
+ui.click('Next panel','Next page','Full page','Incoming call','Read instead');
+choice(scenarios[0][1]);ui.click('Pin page 3 panel 4','Investigate');
+choice(scenarios[0][2]);ui.click('Try the experiment','Use Fan','Use Lift pod','Tell BOLT','Check BOLT’s theory');
+ui.contains('Your clue • Page 3, panel 4');
+ui.click('Change clue',/^Page 5 • 1/);
+ui.contains('Your clue • Page 5, panel 1');
 // Exercise recorded dialogue, blocked audio, interrupted calls and mixed page narration.
 for(let i=0;i<12;i++){
  const n=num(i),previous={'outpost13.v1':JSON.stringify({cleared:i,audio:false})};
  ui=makeUI(previous,'recordings');
- const expectClip=key=>{const clip=ui.clips.at(-1);check(clip?.src==='o13-'+key+'.mp3','Wrong voice for '+key);return clip};
+ const expectClip=key=>{const clip=ui.clips.at(-1);check(clip?.src==='o13-'+key+(/^(bolt|room|quip)/.test(key)?'.wav':'.mp3'),'Wrong voice for '+key);return clip};
  ui.click('Play issue '+n,'Hear BOLT');const joke=expectClip('quip'+n);
  ui.click('Next page');check(joke.paused,'Line kept playing after page turn');
  ui.click('Incoming call','Listen');const interrupted=expectClip('gran'+n);
@@ -210,12 +233,59 @@ for(let i=0;i<12;i++){
  ui.click('Investigate');choice(scenarios[i][2]);ui.click('Try the experiment',...scenarios[i][4],'Tell BOLT','Hear BOLT');
  expectClip('bolt'+n).onended();ui.click('Check BOLT’s theory','Hear BOLT');expectClip('bolt'+n).onended();
  ui=makeUI({'outpost13.v1':JSON.stringify({cleared:12})},'recordings');
- ui.click(new RegExp(scenarios[i][0]),'Read full comic','Read aloud');ui.speech.at(-1).onend();ui.speech.at(-1).onend();
+ ui.click(new RegExp(scenarios[i][0]),'Read full comic','Read aloud');expectClip('cadet'+n+'00').onended();expectClip('cadet'+n+'01').onended();
  expectClip('quip'+n).onended();ui.contains('Read aloud');
- if((i+1)%4===0){
-   for(let j=0;j<5;j++)ui.click('Next page');
-   ui.click('Hear BOLT');expectClip('room'+num(Math.floor(i/4))).onended();
+ const boss=(i+1)%4===0;
+ const panels=[3,3,4,3,3,3,...(boss?[2]:[])];
+ for(let p=1;p<panels.length;p++){
+   ui.click('Next page','Read aloud');
+   for(let j=0;j<panels[p];j++){
+     const special={'20':'gran'+n,'41':'bolt'+n,'52':boss?'room'+num(Math.floor(i/4)):null};
+     expectClip(special[''+p+j]||'cadet'+n+p+j).onended();
+   }
+   ui.contains('Read aloud');
  }
+ ui.click('First page','One panel');
+ for(let p=0;p<panels.length;p++){
+   if(p)ui.click('Next page');
+   if(p===1){ui.click('Previous page');ui.contains('Panel 3 / 3');ui.click('Next page')}
+   for(let j=0;j<panels[p];j++){
+     if(j)ui.click('Next panel');
+     ui.contains('Panel '+(j+1)+' / '+panels[p]);
+     ui.click('Read panel');
+     const special={'02':'quip'+n,'20':'gran'+n,'41':'bolt'+n,'52':boss?'room'+num(Math.floor(i/4)):null};
+     expectClip(special[''+p+j]||'cadet'+n+p+j).onended();
+     check(!ui.has('Stop reading'),'Auto-advanced in single panel mode');
+   }
+ }
+ check(ui.speech.length===0,'A panel unexpectedly used system speech');
+ ui=makeUI({'outpost13.v1':JSON.stringify({cleared:i,audio:false,focus:true})},'recordings');
+ ui.click('Play issue '+n);
+ for(let p=0;p<panels.length;p++){
+   for(let j=1;j<panels[p];j++)ui.click('Next panel');
+   if(p===0||p===5&&boss)ui.click('Next page');
+   if(p===1){ui.click('Incoming call','Read instead');choice(scenarios[i][1])}
+   if(p===2){ui.click('Investigate');choice(scenarios[i][2])}
+   if(p===3){
+     ui.click('Try the experiment');
+     const direct=scenarios[i][4].map(x=>ui.has('Use '+x)?'Use '+x:x);
+     ui.click(...direct,'Tell BOLT');
+   }
+   if(p===4){
+     ui.click('Check BOLT’s theory');choice(scenarios[i][5]);
+     if(boss){
+       ui.click('Guide BOLT');
+       const route={3:[8,9,10,11,7,3],7:[8,4,0,1,2,1,0,4,8,12,13,14,15,11,7,3],11:[8,9,5,1,0,1,5,6,7,3]}[i];
+       for(const tile of route)ui.click(new RegExp('row '+(1+Math.floor(tile/4))+', column '+(1+tile%4)));
+       ui.click('Back to the story');
+     }
+   }
+ }
+ ui.click('Build the recap');
+ for(const event of scenarios[i][6].slice(0,3))ui.click(ui.buttons().find(b=>b.label.includes(event)).label);
+ ui.click('Check my story','Play recap');expectClip('cadet'+n+'70').onended();
+ ui.click('Comic shelf');ui.contains((i+1)+' / 12 online');
+ completed++;
 }
 ui=makeUI({},'recordings');ui.click('Play issue 01','Next page','Incoming call','Listen');
 ui.clips.at(-1).onerror();ui.speech.at(-1).onerror();ui.contains('Radio text is available');
@@ -225,7 +295,7 @@ ui.click('Play issue 01','Next page','Incoming call','Listen');ui.clips.at(-1).o
 choice('travel pod');ui.click('Investigate');choice('Air intake');
 ui.click('Try the experiment','Fan','Lift pod','Tell BOLT','Check BOLT’s theory');choice('Loose pages');
 ui.click('Build the recap',/fan started/,/against a screen/,/collar flashed/,'Check my story','Play recap');
-const recapClip=ui.clips.at(-1);check(recapClip.src==='o13-recap01.mp3','Wrong recap');
+const recapClip=ui.clips.at(-1);check(recapClip.src==='o13-cadet0170.mp3','Wrong recap');
 ui.click('Stop recap');check(recapClip.paused,'Unstoppable recap');
 ui.click('Next issue','Next page','Incoming call','Read instead');choice('ship touched');
 ui.click('Investigate');choice('Metal rail');

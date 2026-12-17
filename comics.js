@@ -226,25 +226,27 @@ function pages(i){
  return res;
 }
 function spread(i,idx){
- const body=pages(i)[idx];
- return '<div class="spread '+(body.some(r=>!r[0]&&!r[2])?'with-prose':'')+'" aria-label="Comic page '+(idx+1)+'">'+body.map(([visual,t,speaker,fx],j)=>
+ const body=visibleFrames(i,idx);
+ const at=currentFrame(body);
+ return '<div class="spread '+(body.some(r=>!r[0]&&!r[2])?'with-prose':'')+'" aria-label="Comic page '+(idx+1)+'">'+body.map(([visual,t,speaker,fx],j)=>save.focus&&j!==at?'':
  '<article class="frame '+(!visual?(speaker?'logcard':'prose'):'')+'" style="--delay:'+j*.09+'s">'+
  (visual?'<div class="scene">'+visual+(fx?'<i class="boom">'+fx+'</i>':'')+'</div>':'')+
- '<div class="caption">'+(panelKey(i,t,speaker)?castButton(panelKey(i,t,speaker),speaker==='BOLT'?'BOLT':'Gran')+' ':speaker?'<b>'+speaker+'</b> ':'')+t.replaceAll('\n','<br><br>')+'</div></article>').join('')+'</div>';
+ '<div class="caption">'+(!save.focus&&panelKey(i,t,speaker)?castButton(panelKey(i,t,speaker),speaker==='BOLT'?'BOLT':'Gran')+' ':speaker?'<b>'+speaker+'</b> ':'')+t.replaceAll('\n','<br><br>')+pinButton(idx,j)+'</div></article>').join('')+'</div>';
 }
-function flip(n){
+function flip(n,last=false){
  stopVoice();note='';window.scrollTo(0,0);
  if(reader){
-   reader.idx=n;
+   reader.idx=n;reader.frame=0;
    if(reader.finished)bookmark(reader.i,n);
- }else run.panel=n;
+ }else {run.panel=n;run.frame=0}
+ if(save.focus&&last)(reader||run).frame=visibleFrames(reader?.i??id,n).length-1;
  sound('page');
  render();
 }
 function openReader(i,finished,idx=0,chapter=false){
  stopVoice();pop.close();note='';
  const limit=finished?pageCount(i):seen();
- reader={i,finished,limit,chapter,idx:Math.min(limit-1,idx)};
+ reader={i,finished,limit,chapter,frame:0,idx:Math.min(limit-1,idx)};
  if(!finished){run.reviews=Math.min(9999,run.reviews+1);persist()}
  window.scrollTo(0,0);render(false);
 }
@@ -276,9 +278,9 @@ function readerHTML(){
  const end=idx===limit-1;
  return '<main class="reader book"><div class="chapter"><b>#'+num(i)+' &nbsp; '+s.title+'</b><span>'+(idx+1)+' / '+limit+'</span></div>'+
  '<div class="meter"><div style="width:'+(idx+1)/limit*100+'%"></div></div>'+
- '<section class="paper">'+spread(i,idx)+
- '<div class="controls">'+(idx?btn('backleaf',icon('prev')+' Previous'):'')+btn('speakleaf',icon('sound')+(voice?.mode==='page'?' Stop reading':' Read aloud'),'blue')+
- (end?(finished?cta('home','Back to shelf'):cta('exitbook','Continue puzzle')):cta('leaf','Next page'))+'</div>'+
+ '<section class="paper">'+readingPage(i,idx,
+ (idx&&!save.focus?btn('backleaf',icon('prev')+' Previous'):'')+
+ (end?(finished?cta('home','Back to shelf'):cta('exitbook','Continue puzzle')):cta('leaf','Next page')))+
  '<div id="feedback" role="status">'+note+'</div></section>'+
  '<footer>'+
  (idx?btn('startbook','First page','link'):'')+
@@ -290,7 +292,7 @@ function choose(i){
  cta('book:'+i,'Read full comic')+btn('chapter:'+i,'Read as a book')+(resume?btn('continuebook:'+i,'Page '+(marks[i]+1)):'')+btn('replay:'+i,save.runs[i]?'Resume puzzles':'Replay puzzles')+'</div>');
 }
 
-const sheet=(n,a)=>spread(id,n)+'<div class="controls">'+a+'</div>';
+const sheet=(n,a)=>readingPage(id,n,a);
 
 function chapterLabel(){
  if(run.page===8)return 'Solved';
@@ -304,7 +306,108 @@ function comicHeader(){
 document.addEventListener('keydown',e=>{
  if(!reader||pop.open||e.altKey||e.ctrlKey||e.metaKey)return;
  if(reader.chapter&&e.key!=='Escape')return;
+ if(save.focus&&e.key.startsWith('Arrow')){
+   const frames=visibleFrames(reader.i,reader.idx),at=currentFrame(frames);
+   if(e.key==='ArrowRight'&&at+1<frames.length)return action('frame:'+(at+1));
+   if(e.key==='ArrowLeft'&&at>0)return action('frame:'+(at-1));
+ }
  if(e.key==='ArrowRight'&&reader.idx<reader.limit-1)flip(reader.idx+1);
- if(e.key==='ArrowLeft'&&reader.idx>0)flip(reader.idx-1);
+ if(e.key==='ArrowLeft'&&reader.idx>0)flip(reader.idx-1,true);
  if(e.key==='Escape')action('exitbook');
 });
+
+// A reader can revisit earlier pages without advancing the active puzzle.
+function canSee(p,j){
+ if(p<0||j<0||p>=seen())return false;
+ const onSheet=run.page===0||run.page===2||run.page===4&&!run.labReady||
+   run.page===5&&!run.checked||run.page===6&&(!detours[id]||run.escaped);
+ return !onSheet||!save.focus||p<seen()-1||j<=(run.frame||0);
+}
+function visibleFrames(i,p){
+ const frames=pages(i)[p];
+ if(!reader||reader.finished)return frames;
+ return frames.filter((_,j)=>canSee(p,j));
+}
+function currentFrame(frames){
+ return Math.min((reader||run).frame||0,frames.length-1);
+}
+function readingPage(i,p,actions){
+ const frames=visibleFrames(i,p),at=currentFrame(frames);
+ const playing=voice?.mode==='page';
+ const tools=btn('focus',save.focus?'Full page':'One panel')+
+   btn('speakleaf:'+p,icon('sound')+(playing?' Stop reading':save.focus?' Read panel':' Read aloud'),'blue');
+ if(save.focus){
+   const hasPrevious=p>0&&(reader||run.page===0);
+   const back=at?btn('frame:'+(at-1),'Previous panel'):hasPrevious?btn('prevpage','Previous page'):'';
+   const forward=at<frames.length-1?cta('frame:'+(at+1),'Next panel'):actions;
+   actions=back+forward;
+ }
+ return '<div class="pageTools">'+(save.focus?'<b>Panel '+(at+1)+' / '+frames.length+'</b>':'')+
+   tools+'</div>'+spread(i,p)+'<div class="controls">'+actions+'</div>';
+}
+
+// Store a panel address only. Look up its story text again after loading.
+function canPin(k){
+ if(!integer(k,42)||id<0||run.page>=6||reader?.finished)return false;
+ const p=Math.floor(k/10),j=k%10;
+ const panel=pages(id)[p]?.[j];
+ return panel&&panel[2]!=='BOLT'&&canSee(p,j);
+}
+function pinButton(p,j){
+ const k=p*10+j;
+ if(!canPin(k))return '';
+ const pinned=run.pin===k;
+ return '<div>'+btn('pin:'+k,pinned?'✓ Pinned':'Pin clue','pin','aria-pressed="'+pinned+'" aria-label="'+(pinned?'Unpin':'Pin')+' page '+(p+1)+' panel '+(j+1)+'"')+'</div>';
+}
+function clueCard(compare=false){
+ const k=run.pin;
+ let html='';
+ if(canPin(k)){
+   const p=Math.floor(k/10),j=k%10;
+   html='<div class="evidence"><b>Your clue • Page '+(p+1)+', panel '+(j+1)+'</b><p>'+pages(id)[p][j][1]+'</p>';
+   if(compare){
+     const prompts=['Which two objects moved together?','When did the tapping start?','What did the leaves need to make food?',
+      'What changed the path of the light?','What metal was inside the paper?','Where did the drops appear?',
+      'What if only one switch was closed?','What would the extra fish eat?','What stayed the same on the Moon?',
+      'How did the mat change what you could see?','What still worked during the flare?','How could you test the sock?'];
+     html+='<strong>'+prompts[id]+'</strong>';
+   }
+   html+='</div>';
+ }
+ return html+(compare?btn('clues',html?'Change clue':'Choose a clue','pin'):'');
+}
+function pickClue(){
+ const list=pages(id).slice(0,5).flatMap((page,p)=>page.map(([,text],j)=>{
+   const k=p*10+j;
+   return canPin(k)?btn('pin:'+k,'<b>Page '+(p+1)+' • '+(j+1)+(run.pin===k?' • Unpin':'')+'</b>'+text,'clueChoice'):'';
+ })).join('');
+ modal('Choose a clue','<p>Which detail helps you test BOLT’s idea?</p>'+list);
+}
+
+const rooms=['Air lab','Dock rail','Garden','Dining room','Crane','Collector','Cargo tube','Aquarium','Moon freight','Newt bay','Radio','Crew door'];
+const memories=[
+ 'Gran’s ship is stuck outside. Has anyone seen Pickle?',
+ 'We found Pickle! I’m still waiting for him to explain how he flew that pod.',
+ 'Three taps. Save me a seat. I’ve been practicing on my head.',
+ 'You saved my birthday beans. I counted every leaf.',
+ 'I caught the cake. I dropped the key. Can we get it back?',
+ 'We got the key! I promised to keep my claws off the cake this time.',
+ 'We filled the tank. Now we need that green light.',
+ 'Our signal worked. Gran needs a new mirror. Big Fin, we need a favor.',
+ 'Big Fin is safe. Mirror 413 is ready. I think I still have shrimp in my ear.',
+ 'We got the mirror. Did you see that stripe blink, too?',
+ 'Two newts. One duck. I predict a very loud dinner.',
+ 'I kept that film for a reason. Will you watch it with me?',
+ 'Gran saved me a seat. Three taps, cadet. I saved you one, too.'
+];
+function missionControl(){
+ const n=save.cleared;
+ const map=rooms.map((room,i)=>{
+   const state=i<n?'online':i===n?'next':'offline';
+   return btn('open:'+i,'<span>'+num(i)+'</span>'+room+icon(i<n?'check':i===n?'next':'lock'),
+    'module '+state,'aria-label="Module '+num(i)+' '+room+' '+state+'"');
+ }).join('');
+ return '<section class="station"><div class="row"><h2>Mission Control</h2><b>'+n+' / 12 online</b></div>'+
+   '<div class="transmission">'+pic(1,'cast','BOLT')+'<p><b>BOLT</b> '+memories[n]+'</p></div>'+
+   '<div class="deck">'+map+'</div></section>';
+}
