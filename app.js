@@ -5,7 +5,7 @@ const KEY='outpost13.v1';
 const practice=/(?:^|[?&])practice=1(?:&|$)/.test(window.location?.search||'');
 const num=i=>String(i+1).padStart(2,'0');
 const skills=['Radio details','Inference','Text evidence','Event order'];
-const clean=()=>({cleared:0,runs:{},history:[],first:[],audio:true,music:false,large:false,focus:false,decor:[],foil:[]});
+const clean=()=>({cleared:0,runs:{},history:[],first:[],audio:true,music:false,large:false,focus:false,deviceVoice:false,decor:[],foil:[]});
 const emptyRun=()=>({page:0,path:[],escaped:false,miss:[0,0,0,0],read:false,heard:false,reviews:0,tries:0});
 const integer=(x,n)=>Number.isInteger(x)&&x>=0&&x<=n;
 const scores=a=>Array.isArray(a)&&a.length===4&&a.every(n=>integer(n,9999));
@@ -28,7 +28,7 @@ function restore(){
    const data=JSON.parse(localStorage.getItem(KEY));
    if(!data||!integer(data.cleared,12)) return out;
    out.cleared=data.cleared;
-   for(const k of ['audio','music','large','focus']) if(typeof data[k]==='boolean') out[k]=data[k];
+   for(const k of ['audio','music','large','focus','deviceVoice']) if(typeof data[k]==='boolean') out[k]=data[k];
    for(const k of ['decor','foil']) if(Array.isArray(data[k]))out[k]=[...new Set(data[k].filter(x=>integer(x,out.cleared-1)))];
    out.history=records(data.history).slice(-120);
    out.first=records(data.first??data.history).filter((h,i,a)=>a.findIndex(x=>x.id===h.id)===i);
@@ -83,7 +83,7 @@ function tone(f,d=.11,delay=0,g=.05){
  o.connect(v).connect(audio.destination);o.start(t);o.stop(t+d);
 }
 // Same-origin clips only. No credentials, microphone, or generation during play.
-const clipPath=key=>'o13-'+key+(/^(bolt|quip|room)\d{2}$/.test(key)?'.wav':'.mp3');
+const clipPath=key=>'o13-'+key+(/^(bolt|quip|room)\d{2}$/.test(key)?'.wav?v=2':/^cadet/.test(key)?'.mp3?v=2':'.mp3');
 let effect, tapTimers=[];
 function stopEffects(){
  for(const timer of tapTimers)window.clearTimeout(timer);
@@ -157,7 +157,7 @@ function narrate(parts,mode){
   if(radio&&id>=0&&run.page===1){
    if(ok)run.heard=true;
    else {run.read=true;revealed=true;note='Radio text is available below.'}
-  }else if(!ok)note='Voice unavailable. You can still read the text.';
+  }else if(!ok)note='Voice unavailable. Try again or choose Device voice in Settings.';
   render(radio);
  };
  function next(index){
@@ -172,9 +172,6 @@ function narrate(parts,mode){
    if(ticket!==speechID)return;
    try{
     if(!window.speechSynthesis)return finish(false);
-    note='Recording unavailable. Using your device voice.';
-    const status=document.querySelector('#feedback');
-    if(status)status.textContent=note;
     const u=session.utterance=new SpeechSynthesisUtterance(text);
     u.lang='en-US';u.rate=.92;
     const local=window.speechSynthesis.getVoices().find(v=>v.localService&&/^en[-_]/i.test(v.lang));
@@ -184,7 +181,8 @@ function narrate(parts,mode){
     window.speechSynthesis.speak(u);
    }catch{finish(false)}
   };
-  if(!key||!window.Audio)return speak();
+  if(save.deviceVoice)return speak();
+  if(!key||!window.Audio)return finish(false);
   try{
    // Keep the same user-initiated media element across all panels.
    const player=session.player=session.media??=new Audio(clipPath(key));
@@ -195,9 +193,9 @@ function narrate(parts,mode){
     player.pause();callback();
    };
    player.onended=release(()=>next(index+1));
-   player.onerror=release(speak);
+   player.onerror=release(()=>finish(false));
    player.play().catch(player.onerror);
-  }catch{session.player=null;speak()}
+  }catch{session.player=null;finish(false)}
  }
  next(0);
 }
@@ -339,7 +337,7 @@ function render(write=true){
  if(id<0&&save.cleared>2){const strip=document.querySelector('.strip');strip.scrollLeft=strip.children[Math.min(11,save.cleared)-1].offsetLeft-strip.offsetLeft}
 }
 function settings(){
- modal('Settings',`<div class="choices">${[['audio','Sound effects'],['music','Music'],['large','Bigger type']].map(([k,s])=>btn(k,s+' • '+(save[k]?'On':'Off'))).join('')}${btn('parents','Reading progress')}${btn('reset',practice?'Reset practice':'Reset this device')}</div><p>Tap a speaker to hear Gran or BOLT. Read aloud plays the recorded cast. If a clip cannot play, your device can read the words. Effects can be muted separately.</p>`,'settings');
+ modal('Settings',`<div class="choices">${[['audio','Sound effects'],['music','Music'],['large','Bigger type'],['deviceVoice','Device voice']].map(([k,s])=>btn(k,s+' • '+(save[k]?'On':'Off'))).join('')}${btn('parents','Reading progress')}${btn('reset',practice?'Reset practice':'Reset this device')}</div><p>Tap a speaker to hear Gran or BOLT. Read aloud plays the recorded cast. Turn on Device voice to have your device read all lines instead. Effects can be muted separately.</p>`,'settings');
 }
 function advance(){
  stopVoice();quiet();run.page++;run.frame=0;note='';values=[0,0];solved=false;revealed=false;selected=[];
@@ -396,7 +394,7 @@ function action(a){
    const parts=frames.map(([,text,who],j)=>({text,key:panelKey(i,text,who,p,j)}));
    note=save.focus?'Reading this panel…':'Reading this page…';
    const selectedParts=save.focus?[parts[currentFrame(frames)]]:parts;
-   narrate(window.Audio?selectedParts:[{text:selectedParts.map(row=>row.text).join(' ')}],'page');
+   narrate(selectedParts,'page');
    return render(false);
  }
  case 'lab':case 'checkbolt':case 'room':
@@ -489,7 +487,7 @@ function action(a){
  }
  case 'foil':return modal('Foil #'+num(k),pic(k,'rare',issues[k].title)+'<h3>'+issues[k].title+'</h3>'+btn('quarters','Back to cabin'));
  case 'bonus':return modal('More art from the station','<img class="bonus" alt="A different version of our station, cadet, robot and lab" src="bonus.webp">'+btn('quarters','Back to cabin'));
- case 'audio':case 'large':case 'music':
+ case 'audio':case 'large':case 'music':case 'deviceVoice':
    if(key==='large'&&reader){save.large=!save.large;persist();return render(false)}
    save[key]=!save[key];if(key==='music'&&save.music)save.audio=true;
    if(!save.audio){save.music=false;stopEffects()}

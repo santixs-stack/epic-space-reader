@@ -18,7 +18,7 @@ The season has 75 pages in 12 issues. The book uses the puzzle scenes in issues.
 
 ## Privacy
 
-Progress and comic bookmarks are saved to localStorage in the current browser profile and are visible to anyone using it. The app includes no analytics, microphone access, ads or accounts. ElevenLabs recordings play on demand from this site. Maria Moody voices Gran, Liam voices BOLT with custom electronic processing, and Valf reads the cadet panels and recaps. Eight ElevenLabs sound effects include the page turn, the duck and the steel tap. Music still uses Web Audio. The comic reader follows the active panel and uses browser speech as a backup for unavailable recordings. A device voice is preferred but the browser may provide an online voice. Reading results describe in-game choices only. Only a completed voice playback without a transcript is counted in the audio-only row.
+Progress and comic bookmarks are saved to localStorage in the current browser profile and are visible to anyone using it. The app includes no analytics, microphone access, ads or accounts. ElevenLabs recordings play on demand from this site. Maria Moody voices Gran, Liam voices BOLT with custom electronic processing, and Valf reads the cadet panels and recaps. Eight ElevenLabs sound effects include the page turn, the duck and the steel tap. Music still uses Web Audio. The comic reader follows the active panel. If playback fails, it stops. Settings offers Device voice as a separate reading mode that uses browser speech for the entire cast. A device voice is preferred but the browser may provide an online voice. Reading results describe in-game choices only. Only a completed voice playback without a transcript is counted in the audio-only row.
 
 ## Development
 
