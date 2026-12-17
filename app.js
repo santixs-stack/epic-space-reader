@@ -32,11 +32,15 @@ function restore(){
    issues.forEach((_,i)=>{
     const v=data.runs?.[i];
     if(i<=out.cleared&&v&&integer(v.page,7)&&scores(v.miss)&&integer(v.tries,9999)&&integer(v.reviews,9999))
-     out.runs[i]={...resume(v,i),page:v.page,miss:v.miss,tries:v.tries,reviews:v.reviews,read:v.read===true,heard:v.heard===true};
+     out.runs[i]={...resume(v,i),page:v.page,
+       panel:v.panel===1?1:0,labReady:v.labReady===true||v.solved===true||v.tries>0,
+       checked:v.checked===true||v.miss[2]>0,beforeRoom:v.beforeRoom===true,
+       miss:v.miss,tries:v.tries,reviews:v.reviews,read:v.read===true,heard:v.heard===true};
    });
  }catch{temporary=true}
  return out;
 }
+loadMarks();
 let save=restore();
 function persist(){
  if(id>=0&&run.page<8)Object.assign(run,{selected,values,solved:!!solved});
@@ -96,7 +100,7 @@ function quiet(){clearInterval(beat);beat=null}
 function stopVoice(){speechID++;if(voice)window.speechSynthesis?.cancel();voice=null}
 function narrate(t,radio=false){
  stopVoice();const ticket=speechID;
- const fallback=()=>{if(ticket!==speechID)return;voice=null;if(!radio&&id>=0&&run.page===8){note='Voice unavailable. Read the three panels above.';render()}if(radio&&id>=0&&run.page===1){run.read=true;revealed=true;note='Radio text is available below.';render()}};
+ const fallback=()=>{if(ticket!==speechID)return;voice=null;if(reader){note='Voice unavailable. You can still read this page.';return render(false)}if(!radio&&id>=0&&run.page===8){note='Voice unavailable. Open the full comic to read it again.';render()}if(radio&&id>=0&&run.page===1){run.read=true;revealed=true;note='Radio text is available below.';render()}};
  try{
   if(!window.speechSynthesis)return fallback();
   const u=new SpeechSynthesisUtterance(t);voice=u;u.lang='en-US';u.rate=.92;
@@ -105,6 +109,7 @@ function narrate(t,radio=false){
   u.onerror=fallback;u.onend=()=>{
     if(ticket!==speechID)return;
     voice=null;
+    if(reader){note='';return render(false)}
     if(radio&&id>=0&&run.page===1){run.heard=true;note='';render()}
   };
   window.speechSynthesis.speak(u);
@@ -135,10 +140,10 @@ function home(){
  return `<main class="home"><section class="cover"><div class="headline">
  <div class="tag">★ &nbsp; SEASON ONE &nbsp; ★</div>${logo()}
  <div class="subtitle">The missing crew</div>
- ${cta('open:'+current,save.cleared===12?'Replay finale':(active?'Resume':'Play')+' issue '+num(current))}
+ ${cta((save.cleared===12?'replay:':'open:')+current,save.cleared===12?'Replay finale':(active?'Resume':'Play')+' issue '+num(current))}
  </div></section>
  <section class="shelf"><div class="row"><h2>Comic shelf</h2><span class="tally">${save.cleared} / 12 solved</span><div class="arrows">${tool('left','prev','Earlier issues')}${tool('right','next','Later issues')}</div></div>
- <div class="strip">${issues.map((s,i)=>btn('open:'+i,`<div class="thumb">${pic(i,'issues',s.topic)}<span class="issueNo">#${num(i)}</span>${i!==save.cleared?`<span class="seal">${icon(i>save.cleared?'lock':'check')}</span>`:''}</div><strong>${s.title}</strong>`, 'issue '+(i===save.cleared?'now':''))).join('')}</div></section>
+ ${save.cleared?'<p class="readhint">Select a solved issue to read the full comic or replay the puzzles.</p>':''}<div class="strip">${issues.map((s,i)=>btn('open:'+i,`<div class="thumb">${pic(i,'issues',s.topic)}<span class="issueNo">#${num(i)}</span>${i!==save.cleared?`<span class="seal">${icon(i>save.cleared?'lock':'check')}</span>`:''}</div><strong>${s.title}</strong>`, 'issue '+(i===save.cleared?'now':''))).join('')}</div></section>
  <footer>${btn('parents',icon('stats')+' Reading progress','link')}<span>OUTPOST 13 • VOL. 1</span></footer></main>`;
 }
 function modal(title,body,type=''){
@@ -161,7 +166,7 @@ function progress(){
  ${skills.map((s,j)=>`<div class="metric"><b>${s}</b> ${rate(first,j)}</div>`).join('')}
  <div class="metric">Radio without transcript ${rate(audioOnly,0)}</div>
  <p>${first.length?'':'Finish an issue to see results. '}These are game results, not a reading level. Rereading is encouraged.</p>
- <h3>Recent trips</h3>${save.history.slice(-8).reverse().map(h=>`<p>#${num(h.id)} • ${h.miss.filter(n=>!n).length}/4 first try • ${h.reviews} notebook visits • ${h.tries} lab ${h.tries===1?'retry':'retries'} • ${h.read?'transcript':h.heard?'audio played':'no radio'}</p>`).join('')}
+ <h3>Recent trips</h3>${save.history.slice(-8).reverse().map(h=>`<p>#${num(h.id)} • ${h.miss.filter(n=>!n).length}/4 first try • ${h.reviews} rereads • ${h.tries} lab ${h.tries===1?'retry':'retries'} • ${h.read?'transcript':h.heard?'audio played':'no radio'}</p>`).join('')}
  <p>Stored in this browser on this device. Anyone using this profile can see the results. No account required.</p>`);
 }
 function cabin(){
@@ -192,27 +197,45 @@ function flipGag(frame){
 }
 function stage(){
  const s=issue;
+ if(run.page===0)return run.panel===1?
+   sheet(1,btn('backleaf','Previous')+cta('next','Incoming call')):
+   sheet(0,(id?btn('previous','Previously…'):'')+btn('gag','Flip gag!','blue')+cta('leaf','Next page'));
+ if(run.page===2)return sheet(2,cta('next','Investigate'));
+ if(run.page===4&&!run.labReady)return sheet(3,cta('lab','Try the experiment'));
+ if(run.page===5&&!run.checked)return sheet(4,cta('checkbolt','Check BOLT’s theory'));
+ if(run.page===6){
+   if(detours[id]&&!run.escaped){
+     if(!run.beforeRoom)return '<div class="spread"><article class="frame"><div class="scene">'+pic(detours[id].row*3,'gags')+'</div><div class="caption">'+scenes[id][10]+'</div></article><article class="frame"><div class="scene">'+pic(1)+'</div><div class="caption">'+detours[id].story+'</div></article></div><div class="controls">'+cta('room','Guide BOLT')+'</div>';
+     return battle(id,run.path);
+   }
+   return sheet(pageCount(id)-1,cta('next','Build the recap'));
+ }
+ if(run.page===8)return '<h2>Issue solved!</h2><p>You earned the '+issue.toy.toLowerCase()+'!'+(!run.miss.some(Boolean)?' Plus a foil cover!':'')+'</p>'+
+  '<div class="bookprize">'+pic(id,'issues',issue.title)+'<div><small>YOUR COMPLETE COMIC</small><h2>'+issue.title+'</h2><p>From the first clue to the last panel. No puzzle stops.</p>'+cta('book:'+id,'Read full comic')+'</div></div>'+
+  '<div class="controls">'+btn('retell',icon('sound')+' Play recap')+btn('quarters','My cabin')+(id===11?cta('home','Back to shelf'):cta('open:'+(id+1),'Next issue'))+'</div>';
+
  switch(run.page){
- case 0:return `<div class="comic">${[[id,'issues','Cadet',s.intro],[1,'cast','Bolt',s.joke]].map(([i,set,n,t])=>`<article>${pic(i,set,n==='Bolt'?'BOLT the robot':s.title)}<div class="bubble"><b>${n}</b> ${t}</div></article>`).join('')}</div><div class="controls">${id>0?btn('previous','Previously…'):''}${btn('gag','Flip gag!','blue')}${cta('next','Incoming call')}</div>`;
  case 1:return `<div class="split">${pic(8,'cast','Dr. Reyes calls')}<div><h2>Incoming signal</h2><div class="controls">${btn('hear',icon('sound')+(run.heard?' Replay':' Listen'),'blue')}${btn('transcript',revealed?'Hide text':'Read instead')}</div>${revealed?'<p>'+s.signal+'</p>':''}${run.read||run.heard?choices(s.listen,'radio'):'<p>Listen to the message or read the transcript to continue.</p>'}</div></div>`;
- case 2:return `<div class="split">${pic(id,'issues',s.topic)}<div class="log"><small>FIELD LOG &nbsp; #${num(id)} • DR. REYES</small><h2>${s.topic}</h2><p>${s.log}</p>${cta('next','Investigate')}</div></div>`;
  case 3:return `<h2>${s.goal}</h2><div class="search" style="--x:${id%3*50}%;--y:${Math.floor(id/3)*100/3}%">${shuffle('spot',3).map((k,j)=>btn('spot:'+k,`<span>${String.fromCharCode(65+j)}</span>${s.spots[k]}`)).join('')}</div><p>Predict where to look. Your notebook has the clues.</p>`;
  case 4:return `<div class="split"><div>${pic(id,'issues',s.topic)}<p>${s.find}</p></div><div><h2>${s.place}</h2><p>${labs[id][0]}</p>${labView(id,values,solved)}<div class="controls">${solved?cta('next','Tell BOLT'):labs[id][1].map((t,k)=>btn('trial:'+k,t,'blue')).join('')}</div></div></div>`;
  case 5:return `<div class="split"><div>${pic(1,'cast','BOLT explaining his theory')}<div class="bubble"><b>BOLT</b> ${s.claim}</div></div><div><small>CHECK BOLT’S THEORY</small>${choices(s.evidence,'proof')}</div></div>`;
- case 6:if(detours[id]&&!run.escaped)return battle(id,run.path);return `<div class="split">${pic([3,7,2,4,2,3,7,5,2,3,7,5][id],'cast','Final panel')}<div><h2>${['POP!','TAP TAP!','SPROUT!','CLUNK!','PSSST!','DRIP!','ZAP!','BURP!','BLINK!','SQUEAK!','BZZT!','WHOOSH!'][id]}</h2><p>${s.finish}</p>${cta('next','Build the recap')}</div></div>`;
  case 7:return `<h2>Put the story back together</h2><p>Tap three events in order. One never happened. Tap a number to undo it.</p><div class="recap">${shuffle('recap',4).map(k=>btn('pick:'+k,`<b>${selected.includes(k)?selected.indexOf(k)+1:'+'}</b>${s.recap[k]}`,selected.includes(k)?'chosen':'')).join('')}</div><div class="controls">${selected.length===3?cta('submit','Check my story'):'<b>'+selected.length+' / 3 panels</b>'}</div>`;
- case 8:return `<h2>Issue solved!</h2><p>You earned the ${s.toy.toLowerCase()}!${!run.miss.some(Boolean)?' Plus a foil cover!':''}</p><div class="reel">${s.recap.slice(0,3).map((t,j)=>`<article style="--delay:${j*.25}s">${j===0?pic(id,'issues',s.topic):pic(j===1?2:5)}<b>${t}</b></article>`).join('')}</div><div class="controls">${btn('retell',icon('sound')+' Play recap','blue')}${btn('quarters','My cabin')}${id===11?cta('home','Back to shelf'):cta('open:'+(id+1),'Next issue')}</div>`;
  }
 }
 function render(write=true){
+ if(reader){
+   document.documentElement.classList.toggle('large',save.large);
+   game.innerHTML=comicHeader()+readerHTML();
+   return;
+ }
  if(write)persist();
  document.documentElement.classList.toggle('large',save.large);
  game.innerHTML=header()+(temporary?'<div class="warn">Temporary session. Progress may be lost when this page closes.</div>':'')+(id<0?home():`
- <main class="reader"><div class="chapter"><b>#${num(id)} &nbsp; ${issue.title}</b><span>${run.page===8?'Solved':(run.page+1)+' / 8'}</span></div><div class="meter"><div style="width:${Math.min(100,(run.page+1)*12.5)}%"></div></div><section class="paper">${stage()}<div id="feedback" role="status">${note}</div></section><footer>${btn('home',icon('book')+' Comic shelf','link')}${btn('journal','Reread clues','link')}</footer></main>`);
+ <main class="reader"><div class="chapter"><b>#${num(id)} &nbsp; ${issue.title}</b><span>${chapterLabel()}</span></div><div class="meter"><div style="width:${run.page===8?100:run.page===7?96:seen()/(pageCount(id)+1)*100}%"></div></div><section class="paper">${stage()}<div id="feedback" role="status">${note}</div></section><footer>${btn('home',icon('book')+' Comic shelf','link')}${run.page<8?btn('browse','Read from start','link'):''}${btn('journal','Reread clues','link')}</footer></main>`);
  if(id<0&&save.cleared>2){const strip=document.querySelector('.strip');strip.scrollLeft=strip.children[Math.min(11,save.cleared)-1].offsetLeft-strip.offsetLeft}
 }
 function settings(){
- modal('Settings',`<div class="choices">${[['audio','Sound effects'],['music','Music'],['large','Bigger type']].map(([k,s])=>btn(k,s+' • '+(save[k]?'On':'Off'))).join('')}${btn('parents','Reading progress')}${btn('reset','Reset this device')}</div><p>Radio and recap voices use your device’s speech feature when you tap play. Text is always available.</p>`,'settings');
+ modal('Settings',`<div class="choices">${[['audio','Sound effects'],['music','Music'],['large','Bigger type']].map(([k,s])=>btn(k,s+' • '+(save[k]?'On':'Off'))).join('')}${btn('parents','Reading progress')}${btn('reset','Reset this device')}</div><p>Radio, comic and recap voices use your device’s speech feature when you tap play. Text is always available.</p>`,'settings');
 }
 function advance(){
  stopVoice();quiet();run.page++;note='';values=[0,0];solved=false;revealed=false;selected=[];
@@ -233,9 +256,27 @@ function action(a){
   if(run.miss[j]>=2&&j===2)note+=' Look for a detail that shows what happened, even if another choice is true.';
  sound('oops')};
  switch(key){
- case 'home':stopVoice();quiet();id=-1;pop.close();window.scrollTo(0,0);break;
- case 'open':
+ case 'book':case 'continuebook':
+   if(integer(k,save.cleared-1))openReader(k,true,key==='continuebook'?marks[k]||0:0);
+   return;
+ case 'browse':return openReader(id,false);
+ case 'exitbook':reader=null;stopVoice();note='';window.scrollTo(0,0);return render(false);
+ case 'startbook':return flip(0);
+ case 'leaf':return flip(reader?Math.min(reader.idx+1,reader.limit-1):1);
+ case 'backleaf':return flip(reader?Math.max(0,reader.idx-1):0);
+ case 'speakleaf':
+   if(voice){stopVoice();note='';return render(false)}
+   note='Reading this page…';
+   narrate(pages(reader.i)[reader.idx].map(row=>row[1]).join(' '));
+   return render(false);
+ case 'lab':case 'checkbolt':case 'room':
+   run[{lab:'labReady',checkbolt:'checked',room:'beforeRoom'}[key]]=true;
+   note='';window.scrollTo(0,0);break;
+ case 'home':reader=null;stopVoice();quiet();id=-1;pop.close();window.scrollTo(0,0);break;
+ case 'open':case 'replay':
   if(!integer(k,11))return;
+  if(key==='open'&&k<save.cleared)return choose(k);
+  reader=null;
   if(k>save.cleared)return modal('Issue #'+num(k),pic(k,'issues',issues[k].topic)+'<h3>'+issues[k].title+'</h3><p>Finish issue '+num(k-1)+' to play this story.</p>'+cta('open:'+save.cleared,'Play issue '+num(save.cleared)));
   pop.close();stopVoice();id=k;issue=issues[k];run=save.runs[k]??=emptyRun();
   orders={};selected=run.selected??[];values=run.values??[0,0];solved=!!run.solved;revealed=run.read;
@@ -248,7 +289,7 @@ function action(a){
  case 'journal':
   stopVoice();note='';
   if(run.page===1){run.read=true;revealed=true}
-  run.reviews++;render();return modal('Notebook',journal());
+  run.reviews=Math.min(9999,run.reviews+1);render();return modal('Notebook',journal());
  case 'previous':return previous();
  case 'memory':{
   const last=issues[id-1];
@@ -309,13 +350,14 @@ function action(a){
  case 'foil':return modal('Foil #'+num(k),pic(k,'rare',issues[k].title)+'<h3>'+issues[k].title+'</h3>'+btn('quarters','Back to cabin'));
  case 'bonus':return modal('The other timeline','<img class="bonus" alt="A different version of our station, cadet, robot and lab" src="bonus.webp">'+btn('quarters','Back to cabin'));
  case 'audio':case 'large':case 'music':
+   if(key==='large'&&reader){save.large=!save.large;persist();return render(false)}
    save[key]=!save[key];if(key==='music'&&save.music)save.audio=true;
    if(!save.audio){save.music=false;stopVoice();note=''}
    if(!save.music)quiet();else sound('click');
    if(pop.open)settings();break;
  case 'reset':return modal('Erase progress?','<p>This clears stories, results and souvenirs on this device.</p><div class="controls">'+btn('settings','Keep playing')+btn('erase','Erase my save','danger')+'</div>');
  case 'erase':
-  try{localStorage.removeItem(KEY)}
+  try{localStorage.removeItem(markKey);marks={};localStorage.removeItem(KEY)}
   catch{return modal('Could not erase','<p>Your browser blocked storage access. Clear the site data in browser settings to remove any saved copy.</p>')}
   stopVoice();quiet();save=clean();id=-1;pop.close();return render(false);
  default:return;
@@ -329,13 +371,15 @@ document.addEventListener('click',e=>{
  const oldID=id,oldPage=run?.page;
  action(b.dataset.do);
  if(e.detail===0&&!pop.open){
-   const target=oldID===id&&oldPage===run?.page?document.querySelector('[data-do="'+b.dataset.do+'"]'):null;
+   const target=oldID===id&&oldPage===run?.page?game.querySelector('[data-do="'+b.dataset.do+'"]'):null;
    (target??document.querySelector('main button'))?.focus({preventScroll:true});
  }
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&voice){stopVoice();note='';render(false)}});
 window.addEventListener('storage',e=>{
+ if(e.key===markKey||e.key===null)loadMarks();
  if(e.key!==KEY&&e.key!==null)return;
+ reader=null;
  stopVoice();quiet();pop.close();id=-1;save=restore();render(false);
 });
 render(false);

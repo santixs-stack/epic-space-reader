@@ -10,10 +10,10 @@ check(html.includes('id="game"')&&html.includes('id="popup"')&&scripts.length>0,
 const text = html=>html.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
 function makeUI(storage={},mode='silent'){
   loads++;
-  const events={},speech=[],game={innerHTML:''},popup={innerHTML:'',open:false,showModal(){this.open=true},close(){this.open=false}};
+  const events={},on=(name,fn)=>{(events[name]??=[]).push(fn)},fire=(name,e)=>events[name]?.forEach(fn=>fn(e)),speech=[],game={innerHTML:''},popup={innerHTML:'',open:false,showModal(){this.open=true},close(){this.open=false}};
   const strip={scrollBy(){},children:Array.from({length:12},(_,i)=>({offsetLeft:i*100})),offsetLeft:0,clientWidth:360};
-  const document={hidden:false,documentElement:{classList:{toggle(){}}},querySelector(s){return {'#game':game,'#popup':popup,'#feedback':{scrollIntoView(){}},'.strip':strip}[s]},addEventListener(e,fn){events[e]=fn}};
-  const room={addEventListener(e,fn){events['window:'+e]=fn},setTimeout(){return 1},clearTimeout(){},scrollTo(){},clearInterval(){},setInterval(){return 1},document,localStorage:{removeItem(k){if(mode==='blocked')throw Error('blocked');delete storage[k]},getItem(k){if(mode==='blocked')throw Error('blocked');return storage[k]||null},setItem(k,v){if(mode==='blocked')throw Error('blocked');storage[k]=v}}};
+  const document={hidden:false,documentElement:{classList:{toggle(){}}},querySelector(s){return {'#game':game,'#popup':popup,'#feedback':{scrollIntoView(){}},'.strip':strip}[s]},addEventListener(e,fn){on(e,fn)}};
+  const room={addEventListener(e,fn){on('window:'+e,fn)},setTimeout(){return 1},clearTimeout(){},scrollTo(){},clearInterval(){},setInterval(){return 1},document,localStorage:{removeItem(k){if(mode==='blocked')throw Error('blocked');delete storage[k]},getItem(k){if(mode==='blocked')throw Error('blocked');return storage[k]||null},setItem(k,v){if(mode==='blocked')throw Error('blocked');storage[k]=v}}};
   if(mode==='voice'||mode==='voiceError'){
     room.SpeechSynthesisUtterance=class {constructor(t){this.text=t}};
     room.speechSynthesis={getVoices(){return [{lang:'en-US',localService:true,default:true,name:'Dummy voice'}]},speak(u){speech.push(u);u.onstart?.();if(mode==='voiceError')u.onerror()},cancel(){}};
@@ -32,9 +32,9 @@ function makeUI(storage={},mode='silent'){
     const button=has(needle);
     check(button,'No button '+String(needle)+' visible. Choices '+buttons().map(b=>b.label));
     clicks++;
-    events.click({target:{closest(s){return s==='button[data-do]'?button:null}}});
+    fire('click',{target:{closest(s){return s==='button[data-do]'?button:null}}});
   }}
-  return {storageEvent(key,oldValue){events['window:storage']?.({storageArea:room.localStorage,key,oldValue,newValue:storage[key]??null})},click,buttons,what,speech,has,storage,contains:(s)=>check(what().includes(s),'Missing text '+s),raw:body,hidden(){document.hidden=true;events.visibilitychange();document.hidden=false}};
+  return {storageEvent(key,oldValue){fire('window:storage',{storageArea:room.localStorage,key,oldValue,newValue:storage[key]??null})},click,buttons,what,speech,has,storage,contains:(s)=>check(what().includes(s),'Missing text '+s),raw:body,hidden(){document.hidden=true;fire('visibilitychange');document.hidden=false}};
 }
 // Clues and intended event sequences selected from the stories, with no access to game state or index keys.
 const scenarios=[
@@ -71,22 +71,27 @@ function play(i,wrong=false,reload=false){
  if(wrong){
    ui.click('Flip gag!','Flip!','Flip!');ui.contains('SPLAT!');ui.click('Close','Notebook');ui.contains('Opening panel');check(!ui.what().includes('Radio message'),'Spoiler');ui.click('Close');
  }
- ui.click('Incoming call');check(!ui.has(/^[ABC] /),'Question shown before listening');
+ ui.click('Read from start');check(!ui.has('Next page')&&!ui.what().includes('FIELD LOG'),'Unread pages must stay hidden');
+ ui.click('Return to game','Next page');resume();ui.click('Previous','Next page','Incoming call');
+ ui.click('Read from start','Next page');check(!ui.has('Next page')&&!ui.what().includes('FIELD LOG'),'Radio spoiler');
+ ui.click('Return to game');check(!ui.has(/^[ABC] /),'Question shown before listening');
  ui.click('Listen');
  if(wrong){
    ui.contains('Radio text is available');ui.click('Hide text','Read instead');resume();ui.contains('Incoming signal');
  }else{check(ui.speech.at(-1)?.text.length>20,'Radio voice');ui.speech.at(-1).onend()}
  choice(radio,wrong);ui.contains('FIELD LOG');ui.click('Investigate');
  if(wrong){ui.click('Reread clues');ui.contains('Dr. Reyes’ notes');ui.click('Close')}
- choice(spot,wrong);
+ choice(spot,wrong);ui.click('Read from start','Next page','Next page','Next page');
+ check(!ui.has('Next page')&&!ui.has('Try the experiment'),'No skipping the lab');
+ ui.click('Return to game','Try the experiment');resume();
  if(wrong){
    ui.click(...fail);check(!ui.has('Tell BOLT')&&/role="status">[^<]+</.test(ui.raw()),'Wrong lab attempt');
    resume();ui.click('Notebook');ui.contains('What we found');ui.click('Close')
  }
  for(const t of trial){check(!ui.has('Tell BOLT'),'Early lab success');ui.click(t)}
- ui.click('Tell BOLT');choice(proof,wrong);
+ ui.click('Tell BOLT','Check BOLT’s theory');choice(proof,wrong);
  const paths={3:[8,9,10,11,7,3],7:[8,4,0,1,2,1,0,4,8,12,13,14,15,11,7,3],11:[8,9,5,1,0,1,5,6,7,3]};
- if(paths[i]){
+ if(paths[i]){ui.click('Guide BOLT');
   const tile=n=>ui.click(new RegExp('row '+(1+Math.floor(n/4))+', column '+(1+n%4)));
   if(wrong){
    tile(3);ui.contains('one tile');tile(8);ui.click('Undo');tile(8);ui.click('Start over');
@@ -103,7 +108,15 @@ function play(i,wrong=false,reload=false){
  }
  pick(0);pick(1);pick(2);ui.click('Check my story');ui.contains('Issue solved!');
  check(ui.what().includes('Plus a foil cover')===!wrong,'Unexpected foil');
- ui.click('Play recap');
+ const score=ui.storage['outpost13.v1'];
+ ui.click('Read full comic');ui.contains('Read aloud');ui.click('Read aloud');
+ if(wrong)ui.contains('Voice unavailable');
+ else {check(ui.speech.at(-1).text.split(/\s+/).length>30,'Missing page audio');ui.click('Stop reading')}
+ ui.click('Next page','Previous','Next page');
+ for(let page=2;page<(paths[i]?7:6);page++)ui.click('Next page');
+ check(!ui.has('Next page')&&!ui.has('Try the experiment'),'Uninterrupted comic');
+ check(score===ui.storage['outpost13.v1'],'Book changed puzzle results');
+ ui.click('First page','Close comic');ui.contains('Issue solved!');ui.click('Play recap');
  if(!wrong)check(recap.slice(0,3).every(v=>ui.speech.at(-1).text.includes(v)),'Recap missing events');
  completed++;
 }
@@ -117,35 +130,39 @@ for(let i=0;i<12;i++){
 ui.contains('12 / 12 solved');ui.click('Reading progress');ui.contains('Radio details 0 / 12');ui.contains('0/4 first try');ui.contains('1 lab retry');ui.click('Close');
 ui=makeUI(ui.storage,'voice');
 for(let i=0;i<12;i++){
- ui.click(new RegExp(scenarios[i][0]));play(i);
+ ui.click(new RegExp(scenarios[i][0]),'Replay puzzles');play(i);
  ui.click('My cabin');ui.contains('Foil covers • '+(i+1)+'/12');ui.click(new RegExp(scenarios[i][0]));ui.contains('Foil #'+num(i));ui.click('Back to cabin','Close','Comic shelf');
 }
 ui=makeUI(ui.storage,'voice');ui.click('Reading progress');ui.contains('Radio details 0 / 12');ui.contains('4/4 first try');ui.click('Close','My cabin',/Moon mug/,/Moon mug/,'Open the alternate art page','Back to cabin','Close','Replay finale');ui.contains('Other Me');ui.click('Comic shelf');
 console.log({checks,clicks,loads,completed});
-if(process.argv.includes('stress')){
+ui.click(/Missing Experiment/,'Read full comic','Next page','Next page','Close comic');
+ ui=makeUI(ui.storage,'voice');ui.click(/Missing Experiment/,'Page 3');ui.contains('FIELD LOG');
+ ui.click('Toggle text size','Next page','Close comic');ui.contains('12 / 12 solved');
+ if(process.argv.includes('stress')){
  for(let j=0;j<97;j++){ui.click('Replay finale');play(11);ui.click('Back to shelf')}
  ui.click('Reading progress');ui.contains('Radio details 0 / 12');ui.click('Close')
 }
 ui.click('Settings',/Bigger type/,/Music/,/Sound effects/,'Reset this device','Keep playing','Reset this device','Erase my save');
-ui=makeUI(ui.storage);ui.contains('0 / 12 solved');
+check(!ui.storage['outpost13.bookmarks'],'Uncleared bookmarks');
+ ui=makeUI(ui.storage);ui.contains('0 / 12 solved');
 ui=makeUI({},'blocked');ui.contains('Temporary session');
-ui=makeUI({},'voiceError');ui.click('Play issue 01','Incoming call','Listen');ui.contains('Radio text is available');
-ui=makeUI({},'voice');ui.click('Play issue 01','Incoming call','Listen');ui.hidden();ui.speech.at(-1).onerror();check(!ui.has('Hide text'),'Stale voice error');
+ui=makeUI({},'voiceError');ui.click('Play issue 01','Next page','Incoming call','Listen');ui.contains('Radio text is available');
+ui=makeUI({},'voice');ui.click('Play issue 01','Next page','Incoming call','Listen');ui.hidden();ui.speech.at(-1).onerror();check(!ui.has('Hide text'),'Stale voice error');
 console.log({checks,clicks,loads,completed});
 
 if(process.argv.includes('probes')){
- let probe=makeUI();probe.click('Play issue 01','Incoming call','Read instead');ui=probe;choice('travel pod');ui.click('Investigate');choice('Air intake');ui.click('Fan');ui.contains('Fan off');
+ let probe=makeUI();probe.click('Play issue 01','Next page','Incoming call','Read instead');ui=probe;choice('travel pod');ui.click('Investigate');choice('Air intake');ui.click('Try the experiment');ui.click('Fan');ui.contains('Fan off');
  ui=makeUI(ui.storage);ui.click('Resume issue 01');check((ui.what().includes('Fan off')),'After reload, Fan off saved?');
  if(!ui.what().includes('Fan off'))ui.click('Fan');
  ui.click('Lift pod');ui.contains('Tell BOLT');ui=makeUI(ui.storage);ui.click('Resume issue 01');check((!!ui.has('Tell BOLT')),'After reload, solved lab saved?');
  if(!ui.has('Tell BOLT')){if(!ui.what().includes('Fan off'))ui.click('Fan');ui.click('Lift pod')}
- ui.click('Tell BOLT');choice('Loose pages');ui.click('Build the recap',/fan started/,/against a screen/);ui.contains('2 / 3 panels');ui=makeUI(ui.storage);ui.click('Resume issue 01');check((ui.what().includes('2 / 3 panels')),'After reload, panel selections saved?');
- ui=makeUI({},'voice');ui.click('Play issue 01','Incoming call','Listen');check(!(!!ui.has(/^[ABC] /)),'Before speech ends, answers visible?');ui.hidden();check(!(!!ui.has(/^[ABC] /)),'After cancelling speech, answers visible?');
- ui=makeUI();ui.click('Play issue 01','Incoming call');const stale=makeUI(ui.storage),old={...ui.storage};ui.click('Settings','Reset this device','Erase my save');ui.contains('0 / 12 solved');for(const key of new Set([...Object.keys(old),...Object.keys(ui.storage)]))if(old[key]!==ui.storage[key])stale.storageEvent(key,old[key]);if(stale.has('Resume issue 01'))stale.click('Resume issue 01');const same=makeUI(ui.storage);check(!(!!same.has('Resume issue 01')),'Stale save reappears?');
+ ui.click('Tell BOLT','Check BOLT’s theory');choice('Loose pages');ui.click('Build the recap',/fan started/,/against a screen/);ui.contains('2 / 3 panels');ui=makeUI(ui.storage);ui.click('Resume issue 01');check((ui.what().includes('2 / 3 panels')),'After reload, panel selections saved?');
+ ui=makeUI({},'voice');ui.click('Play issue 01','Next page','Incoming call','Listen');check(!(!!ui.has(/^[ABC] /)),'Before speech ends, answers visible?');ui.hidden();check(!(!!ui.has(/^[ABC] /)),'After cancelling speech, answers visible?');
+ ui=makeUI();ui.click('Play issue 01','Next page','Incoming call');const stale=makeUI(ui.storage),old={...ui.storage};ui.click('Settings','Reset this device','Erase my save');ui.contains('0 / 12 solved');for(const key of new Set([...Object.keys(old),...Object.keys(ui.storage)]))if(old[key]!==ui.storage[key])stale.storageEvent(key,old[key]);if(stale.has('Resume issue 01'))stale.click('Resume issue 01');const same=makeUI(ui.storage);check(!(!!same.has('Resume issue 01')),'Stale save reappears?');
 }
 
 
-ui=makeUI({},'voice');ui.click('Play issue 01','Incoming call','Listen');
+ui=makeUI({},'voice');ui.click('Play issue 01','Next page','Incoming call','Listen');
 check(!ui.has(/^[ABC] /),'Premature voice credit');ui.speech.at(-1).onend();
 check(!!ui.has(/^[ABC] /),'Completed voice should show choices');
 console.log('Regression paths passed.',{checks,clicks,loads,completed});
