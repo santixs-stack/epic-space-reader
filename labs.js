@@ -1,17 +1,122 @@
 // Compact simulations. A successful trial stays visible until the reader moves on.
 const labs = [
- ["Free the pod. Stop the pull, then lift the pod off the screen.",["Fan","Lift pod"],"The air stops pushing. Pickle is free!","The moving air is still pushing the pod against the screen."],
- ["Connect the speaker to the rail. Then tap back three times.",["Slide speaker","Tap rail"],"Three vibrations traveled down the solid rail.","The speaker needs to touch the rail first."],
- ["Give the beans light and water. Run the garden for a week.",["Lamp","Water","Grow"],"A week later, the leaves can make sugars again.","Keep the soil damp and give the leaves light."],
- ["Turn the mirror to light up the TOP sensor. Then scan.",["Turn mirror","Scan"],"The reflected beam hits the upper sensor!","That beam misses the top sensor. Follow the red line."],
- ["Move the magnet over the key. Lower it close, then lift.",["Move right","Height","Lift"],"The steel key rises through the gap.","Line up the magnet with the middle slot. Get close enough to pull the key."],
- ["Collect drops. Cool the plate and point the drain at the tank.",["Plate","Drain","Collect"],"The vapor cools into drops. The tank fills!","Look for drops on a cold plate, then check where they fall."],
- ["Complete the loop to light the signal. Test the lamp.",["Red switch","Blue switch","Test"],"No gaps! Current flows through the whole loop.","Trace the whole loop. Is either switch still open?"],
- ["Rebuild the tank. Add the food source first, then each animal that eats it.",["Fish","Algae","Shrimp"],"Light feeds the algae. Shrimp eat algae. Fish eat shrimp.","Add what this creature eats before adding it."],
- ["Set the cargo mass and the hook reading on the Moon. On Earth it was 6 kg and 6 bars.",["Mass","Force","Lift"],"Same 6 kg of matter. Only one bar of force!","The seal held. Divide the Earth force by six and keep all the matter."],
- ["Make the newts easy to spot. Freeze a clear picture on a plain mat.",["Mat","Freeze frame","Count"],"Two sets of stripes, two little newts!","Use a plain background and freeze their movement."],
- ["Radio is down. Save the message, wait for clear skies, then transmit.",["Send","Save","Wait"],"Earth received the whole saved message.","Keep the message safe before you wait. Send after the alert clears."],
- ["Rebuild the gate using the order from the radio message.",["Aim mirror","Tap rail × 3","Close loop"],"Three tests, three successes. Welcome home!","Check the signal. The mirror needs light. The rail comes last."]
+  [
+    "Free the pod. Stop the pull, then lift the pod off the screen.",
+    [
+      "Fan",
+      "Lift pod"
+    ],
+    "The air stops pushing. The pod lifts free!",
+    "The moving air is still pushing the pod against the screen."
+  ],
+  [
+    "Connect the speaker to the rail. Then tap back three times.",
+    [
+      "Slide speaker",
+      "Tap rail"
+    ],
+    "Three vibrations traveled down the solid rail.",
+    "The speaker needs to touch the rail first."
+  ],
+  [
+    "Test the pale tray for a week. Keep the things that already match the healthy tray the same.",
+    [
+      "Lamp",
+      "Water",
+      "Grow"
+    ],
+    "A week later, the leaves can make sugars again.",
+    "Keep the soil damp and give the leaves light."
+  ],
+  [
+    "Aim the beam at the sensor Gran named. Then scan.",
+    [
+      "Turn mirror",
+      "Scan"
+    ],
+    "The reflected beam hits the upper sensor!",
+    "That beam misses the top sensor. Follow the red line."
+  ],
+  [
+    "Move the magnet over the key. Lower it close, then lift.",
+    [
+      "Move right",
+      "Height",
+      "Lift"
+    ],
+    "The steel key rises through the gap.",
+    "Line up the magnet with the middle slot. Get close enough to pull the key."
+  ],
+  [
+    "Recover the missing water. Look at the plate and the path each drop will take.",
+    [
+      "Plate",
+      "Drain",
+      "Collect"
+    ],
+    "The vapor cools into drops. The tank fills!",
+    "Look for drops on a cold plate, then check where they fall."
+  ],
+  [
+    "Complete the loop to light the signal. Test the lamp.",
+    [
+      "Red switch",
+      "Blue switch",
+      "Test"
+    ],
+    "No gaps! Current flows through the whole loop.",
+    "Trace the whole loop. Is either switch still open?"
+  ],
+  [
+    "Rebuild the tank. Add the food source first, then each animal that eats it.",
+    [
+      "Fish",
+      "Algae",
+      "Shrimp"
+    ],
+    "Algae use light to make food. Shrimp eat algae. Fish eat shrimp.",
+    "Add what this creature eats before adding it."
+  ],
+  [
+    "Set the cargo mass and the hook reading on the Moon. On Earth it was 6 kg and 6 bars.",
+    [
+      "Mass",
+      "Force",
+      "Lift"
+    ],
+    "Same 6 kg of matter. Only one bar of force!",
+    "The seal held. Divide the Earth force by six and keep all the matter."
+  ],
+  [
+    "Help BOLT count both newts in a single picture. Try the mats and camera.",
+    [
+      "Mat",
+      "Freeze frame",
+      "Count"
+    ],
+    "Two sets of stripes, two little newts!",
+    "Use a plain background and freeze their movement."
+  ],
+  [
+    "Get the request to Earth in three steps. Follow Gran’s advice.",
+    [
+      "Send",
+      "Save",
+      "Wait"
+    ],
+    "Earth received the whole request.",
+    "Keep the message safe before you wait. Send after the alert clears."
+  ],
+  [
+    "Test the model door in the order Gran gave you.",
+    [
+      "Aim mirror",
+      "Tap rail × 3",
+      "Close loop"
+    ],
+    "The model opened! The duck is through.",
+    "Check the signal. The mirror needs light. The rail comes last."
+  ]
 ];
 const chains={7:[1,2,0],10:[1,2,0],11:[2,0,1]};
 function attempt(i,v,k){
@@ -53,9 +158,9 @@ function labView(i,[a,b],done){
  case 2:scene=box(100,6,120,15,a?gold:gray)+(a?line('M125 26l-15 20 M160 26v20 M195 26l15 20',gold):'')+box(115,92,90,38,'#b95936')+line('M160 90v-28',green)+dot(149,64,done?16:9,green)+dot(171,60,done?16:9,green)+label(56,87,b?'Dry':'Damp',b?red:blue)+label(264,87,a?'Lit':'Dark');break;
  case 3:scene=box(142,5,36,16,a===2?green:gray)+label(221,18,'TOP')+box(142,118,36,16,a===0?gold:gray)+line('M14 70H160'+['V115','H299','V24'][a],red,4)+line(['M137 47l46 46','M130 70h60','M137 93l46 -46'][a],blue,8);break;
  case 4:scene=seq.map(j=>box(14+j*102,92,87,38,gray)).join('')+label(56,117,'Brass','#111')+label(262,117,'Plastic','#111')+label(160,done?80:117,'Key',done?gold:'#111')+line('M'+(57+a*102)+' 0v'+(b&&!done?52:10))+box(30+a*102,b&&!done?52:10,54,32,red)+label(57+a*102,b&&!done?74:32,b?'Low':'High');break;
- case 5:scene=box(54,8,212,19,a?blue:red)+line(b?'M160 28l65 38':'M160 28L90 66',gray,8)+box(48,91,87,38,'#714166')+box(182,91,87,38,done?blue:'#29355c')+label(92,115,'Boot')+label(225,115,'Tank')+(a?dot(b?225:90,78,7,blue):'')+label(32,22,a?'Ice':'Hot');break;
+ case 5:scene=box(54,8,212,19,a?blue:red)+line(b?'M160 28l65 38':'M160 28L90 66',gray,8)+box(48,91,87,38,'#714166')+box(182,91,87,38,done?blue:'#29355c')+label(92,115,'Boot')+label(225,115,'Tank')+(a?dot(b?225:90,78,7,blue):'')+label(32,22,a?'Cold':'Hot');break;
  case 6:scene=line('M160 115H40V41H85 M124 41H197 M236 41H280V115H160',a&&b?gold:gray)+line(a?'M85 41H124':'M85 41L118 13',red,8)+line(b?'M197 41H236':'M197 41L230 13',blue,8)+dot(160,41,24,a&&b?gold:gray)+box(125,99,70,31,green)+label(160,120,'−    +','#111');break;
- case 8:scene=label(80,30,'Cargo mass')+label(236,30,'Hook force')+box(20,45,120,72,'#283866')+box(180,45,120,72,'#283866')+label(80,87,[1,3,6][a]+' kg',gold)+label(240,87,[6,1,3][b]+' bars',blue);break;
+ case 8:scene=label(80,30,'Cargo mass')+label(236,30,'Hook force')+box(20,45,120,72,'#283866')+box(180,45,120,72,'#283866')+label(80,87,[1,3,6][a]+' kg',gold)+label(240,87,[6,1,3][b]+(b===1?' bar':' bars'),blue);break;
  case 9:scene=box(10,5,300,130,a?'#fef2ca':green)+(a?'':Array.from({length:15},(_,j)=>line('M'+(18+j*20)+' 9v122','#558925',10)).join(''))+`<g class="${b?'':'wiggle'}">`+[80,193].map(x=>box(x,53,53,30,green)+line('M'+(x+11)+' 56v24 m11 -24v24','#558925')+dot(x+44,63,5,'white')).join('')+'</g>'+label(160,120,b?'Frozen':'Moving','#101536');break;
  }
  const state=[
@@ -63,7 +168,7 @@ function labView(i,[a,b],done){
   (a?'Lit':'Dark')+(b?', dry':', damp'), ['Down','Straight','Up'][a],
   ['Left','Center','Right'][a]+(b?', low':', high'), (a?'Cold':'Warm')+(b?', tank':', boot'),
   'Red '+(a?'closed':'open')+', blue '+(b?'closed':'open'), a+' steps complete',
-  [1,3,6][a]+' kilograms, '+[6,1,3][b]+' bars', (a?'Plain':'Striped')+(b?', frozen':', moving'),
+  [1,3,6][a]+' kilograms, '+[6,1,3][b]+(b===1?' bar':' bars'), (a?'Plain':'Striped')+(b?', frozen':', moving'),
   a+' steps complete',a+' steps complete'
  ][i];
  return `<svg class="trial"  viewBox="0 0 320 140" stroke="#0a1121" stroke-width="3" stroke-linecap="round" role="img" aria-label="${issues[i].topic} experiment. ${state}">${scene}</svg>`;
@@ -72,30 +177,57 @@ function labView(i,[a,b],done){
 // Mapped detours. A robot moves through adjacent cells and picks up two items
 // in story order. Movement and backtracking are free. No time or speed score.
 const detours={
- 3:{
-  title:'The birthday bouncer',
-  story:'The hatch is open, but a party robot is guarding the cake! It follows vibrations. BOLT must cross on quiet foam, start the noisy drum to distract it, then grab the cake and head out. The metal tiles will give him away.',
-  map:['..XG','X.X.','D..C','SX..'],
-  first:'Drum',second:'Cake',safe:'Foam',hazard:'Metal',
-  fail:'CLANG! The robot heard that. Try the foam tiles.',
-  win:'BOOM BOOM! The robot dances to the drum. BOLT makes his escape with the cake.',row:0
- },
- 7:{
-  title:'Escape from Big Fin',
-  story:'A giant fish is blocking the tank exit. Guide BOLT through the clear water. First get algae to lure the little shrimp. Then collect a shrimp to lure Big Fin away from the exit. Stay out of the nets!',
-  map:['..DG','.XX.','..X.','S..C'],
-  first:'Algae',second:'Shrimp',safe:'Water',hazard:'Net',
-  fail:'SNAG! That net grabbed BOLT. Swim around it.',
-  win:'Big Fin follows the shrimp away. BOLT slips past with a new friend on his head.',row:1
- },
- 11:{
-  title:'The loop that ate Tuesday',
-  story:'A time glitch is making copies of BOLT. To send them home, cross the solid tiles and find the mirror. Take it to the lamp to turn the beam toward the gate. Step through the exit. Cracked tiles send you back in time.',
-  map:['D.XG','X..C','..X.','S.X.'],
-  first:'Mirror',second:'Lamp',safe:'Solid',hazard:'Crack',
-  fail:'ZWOOP! A cracked tile sent you back one move.',
-  win:'The beam finds the gate. The extra BOLTs zoom home. Now there is only one BOLT. Probably.',row:2
- }
+  "3": {
+    "title": "Catch that cake!",
+    "story": "The key is under the cake. The cart rolls toward the loudest sound. Cross the quiet foam to start the drum. Pick up the cake while the cart is beside it, then head for the exit. Avoid the noisy metal tiles.",
+    "map": [
+      "..XG",
+      "X.X.",
+      "D..C",
+      "SX.."
+    ],
+    "first": "Drum",
+    "second": "Cake",
+    "safe": "Foam",
+    "hazard": "Metal",
+    "fail": "CLANG! The cart rolled away. Try the foam tiles.",
+    "win": "The cart rolls toward the drum. BOLT grabs the cake plate. What’s sliding off the bottom?",
+    "row": 0
+  },
+  "7": {
+    "title": "Escape from Big Fin",
+    "story": "We can only move the old tank once Big Fin leaves. Swim through clear water. Get algae to attract a shrimp. Then lead the shrimp toward the exit. Big Fin will follow. Avoid the nets.",
+    "map": [
+      "..DG",
+      ".XX.",
+      "..X.",
+      "S..C"
+    ],
+    "first": "Algae",
+    "second": "Shrimp",
+    "safe": "Water",
+    "hazard": "Net",
+    "fail": "SNAG! That net grabbed BOLT. Swim around it.",
+    "win": "The shrimp climbs onto BOLT. Big Fin follows them through the passage. All the fish are safe!",
+    "row": 1
+  },
+  "11": {
+    "title": "The hall of mirrors",
+    "story": "Those extra BOLTs are reflections. Guide the real BOLT along solid tiles. Pick up the replacement mirror, bring it to the lamp, then go to the exit to signal Gran. A cracked tile makes BOLT back up.",
+    "map": [
+      "D.XG",
+      "X..C",
+      "..X.",
+      "S.X."
+    ],
+    "first": "Mirror",
+    "second": "Lamp",
+    "safe": "Solid",
+    "hazard": "Crack",
+    "fail": "WOBBLE! BOLT backed up one step. Look for solid tiles.",
+    "win": "The new mirror sends the light to the upper sensor. Only one thing left to do.",
+    "row": 2
+  }
 };
 function journey(id,path){
  const d=detours[id];

@@ -143,11 +143,11 @@ function home(){
  let current=Math.min(save.cleared,11),active=save.runs[current];
  return `<main class="home"><section class="cover"><div class="headline">
  <div class="tag">★ &nbsp; SEASON ONE &nbsp; ★</div>${logo()}
- <div class="subtitle">The missing crew</div>
+ <div class="subtitle">Bring the crew home</div>
  ${cta((save.cleared===12?'replay:':'open:')+current,save.cleared===12?'Replay finale':(active?'Resume':'Play')+' issue '+num(current))}
  </div></section>
  <section class="shelf"><div class="row"><h2>Comic shelf</h2><span class="tally">${save.cleared} / 12 solved</span><div class="arrows">${tool('left','prev','Earlier issues')}${tool('right','next','Later issues')}</div></div>
- ${save.cleared?'<p class="readhint">Select a solved issue to read the full comic or replay the puzzles.</p>':''}<div class="strip">${issues.map((s,i)=>btn('open:'+i,`<div class="thumb">${pic(i,'issues',s.topic)}<span class="issueNo">#${num(i)}</span>${i!==save.cleared?`<span class="seal">${icon(i>save.cleared?'lock':'check')}</span>`:''}</div><strong>${s.title}</strong>`, 'issue '+(i===save.cleared?'now':''))).join('')}</div></section>
+ ${save.cleared?'<p class="readhint">Pick a solved issue to read the comic, read the book or replay the puzzles.</p>':''}<div class="strip">${issues.map((s,i)=>btn('open:'+i,`<div class="thumb">${pic(i,'issues',s.topic)}<span class="issueNo">#${num(i)}</span>${i!==save.cleared?`<span class="seal">${icon(i>save.cleared?'lock':'check')}</span>`:''}</div><strong>${s.title}</strong>`, 'issue '+(i===save.cleared?'now':''))).join('')}</div></section>
  <footer>${btn('parents',icon('stats')+' Reading progress','link')}<span>OUTPOST 13 • VOL. 1</span></footer></main>`;
 }
 function modal(title,body,type=''){
@@ -156,10 +156,12 @@ function modal(title,body,type=''){
  if(!pop.open)pop.showModal();pop.scrollTop=0;
 }
 function journal(){
- return `<h3>Opening panel</h3><p>${issue.intro}</p><p><b>BOLT</b> “${issue.joke}”</p>`+
+ return `<h3>Your mission</h3><p>${issue.mission}</p><h3>Opening panel</h3><p>${issue.intro}</p><p>${scenes[id][0]}</p>`+
+ (run.page>0||run.panel?`<h3>What we noticed</h3><p>${scenes[id][2]}</p>`:'')+
  (run.page>=1?`<h3>Radio message</h3><p>${issue.signal}</p>`:'')+
  (run.page>=2?`<h3>Dr. Reyes’ notes</h3><p>${issue.log}</p>`:'')+
  (run.page>=4?`<h3>What we found</h3><p>${issue.find}</p>`:'')+
+ (run.page>=5?`<h3>What changed</h3><p>${scenes[id][8]}</p>`:'')+
  (run.page>=6&&(!detours[id]||run.escaped)?`<h3>Last panel</h3><p>${issue.finish}</p>`:'');
 }
 function progress(){
@@ -195,7 +197,7 @@ function flipGag(frame){
  const lines=[
  ['BOLT: I baked a cake!','Wait. Where did the cake go?','SPLAT! I found it.'],
  ['BOLT: Today I catch a fish.','The fish has other plans.','SPLAT! Today a fish catches me.'],
- ['BOLT: Finally, someone like me!','Two BOLTs! Twice the brains!','SPLAT! We ran out of room for brains.']
+ ['BOLT: Is that my reflection?','Two BOLTs! Twice the brains!','SPLAT! I walked into the mirror.']
  ][row];
  modal('Meanwhile…',pic(row*3+frame,'gags',lines[frame])+'<h3>'+lines[frame]+'</h3>'+btn('flip:'+((frame+1)%3),frame===2?'Again!':'Flip!','primary'),'gag');
 }
@@ -203,7 +205,7 @@ function stage(){
  const s=issue;
  if(run.page===0)return run.panel===1?
    sheet(1,btn('backleaf','Previous')+cta('next','Incoming call')):
-   sheet(0,(id?btn('previous','Previously…'):'')+btn('gag','Flip gag!','blue')+cta('leaf','Next page'));
+   sheet(0,(id?btn('previous','Previously…'):'')+cta('leaf','Next page'));
  if(run.page===2)return sheet(2,cta('next','Investigate'));
  if(run.page===4&&!run.labReady)return sheet(3,cta('lab','Try the experiment'));
  if(run.page===5&&!run.checked)return sheet(4,cta('checkbolt','Check BOLT’s theory'));
@@ -215,8 +217,9 @@ function stage(){
    return sheet(pageCount(id)-1,cta('next','Build the recap'));
  }
  if(run.page===8)return '<h2>Issue solved!</h2><p>You earned the '+issue.toy.toLowerCase()+'!'+(!run.miss.some(Boolean)?' Plus a foil cover!':'')+'</p>'+
-  '<div class="bookprize">'+pic(id,'issues',issue.title)+'<div><small>YOUR COMPLETE COMIC</small><h2>'+issue.title+'</h2><p>From the first clue to the last panel. No puzzle stops.</p>'+cta('book:'+id,'Read full comic')+'</div></div>'+
-  '<div class="controls">'+btn('retell',icon('sound')+' Play recap')+btn('quarters','My cabin')+(id===11?cta('home','Back to shelf'):cta('open:'+(id+1),'Next issue'))+'</div>';
+  '<div class="bookprize">'+pic(id,'issues',issue.title)+'<div><small>YOUR COMPLETE COMIC</small><h2>'+issue.title+'</h2><p>Read from start to finish without puzzles.</p>'+cta('book:'+id,'Read full comic')+'</div></div>'+
+  '<div class="talk"><b>Tell it your way</b> '+s.talk+'</div>'+
+  '<div class="controls">'+btn('chapter:'+id,'Read as a book')+btn('gag','Flip gag!','blue')+btn('retell',icon('sound')+' Play recap')+btn('quarters','My cabin')+(id===11?cta('home','Back to shelf'):cta('open:'+(id+1),'Next issue'))+'</div>';
 
  switch(run.page){
  case 1:return `<div class="split">${pic(8,'cast','Dr. Reyes calls')}<div><h2>Incoming signal</h2><div class="controls">${btn('hear',icon('sound')+(run.heard?' Replay':' Listen'),'blue')}${btn('transcript',revealed?'Hide text':'Read instead')}</div>${revealed?'<p>'+s.signal+'</p>':''}${run.read||run.heard?choices(s.listen,'radio'):'<p>Listen to the message or read the transcript to continue.</p>'}</div></div>`;
@@ -235,7 +238,7 @@ function render(write=true){
  if(write)persist();
  document.documentElement.classList.toggle('large',save.large);
  game.innerHTML=header()+(practice?'<div class="warn">Practice mode • Nothing is saved. Reload to start over.</div>':temporary?'<div class="warn">Temporary session. Progress may be lost when this page closes.</div>':'')+(id<0?home():`
- <main class="reader"><div class="chapter"><b>#${num(id)} &nbsp; ${issue.title}</b><span>${chapterLabel()}</span></div><div class="meter"><div style="width:${run.page===8?100:run.page===7?96:seen()/(pageCount(id)+1)*100}%"></div></div><section class="paper">${stage()}<div id="feedback" role="status">${note}</div></section><footer>${btn('home',icon('book')+' Comic shelf','link')}${run.page<8?btn('browse','Read from start','link'):''}${btn('journal','Reread clues','link')}</footer></main>`);
+ <main class="reader"><div class="chapter"><b>#${num(id)} &nbsp; ${issue.title}</b><span>${chapterLabel()}</span></div><div class="meter"><div style="width:${run.page===8?100:run.page===7?96:seen()/(pageCount(id)+1)*100}%"></div></div><section class="paper">${run.page===0&&!run.panel?'<div class="mission"><b>Mission</b> '+issue.mission+'</div>':''}${stage()}<div id="feedback" role="status">${note}</div></section><footer>${btn('home',icon('book')+' Comic shelf','link')}${run.page<8?btn('browse','Read from start','link'):''}${btn('journal','Reread clues','link')}</footer></main>`);
  if(id<0&&save.cleared>2){const strip=document.querySelector('.strip');strip.scrollLeft=strip.children[Math.min(11,save.cleared)-1].offsetLeft-strip.offsetLeft}
 }
 function settings(){
@@ -260,6 +263,9 @@ function action(a){
   if(run.miss[j]>=2&&j===2)note+=' Look for a detail that shows what happened, even if another choice is true.';
  sound('oops')};
  switch(key){
+ case 'chapter':
+   if(integer(k,save.cleared-1))openReader(k,true,0,true);
+   return;
  case 'book':case 'continuebook':
    if(integer(k,save.cleared-1))openReader(k,true,key==='continuebook'?marks[k]||0:0);
    return;
@@ -297,7 +303,7 @@ function action(a){
  case 'previous':return previous();
  case 'memory':{
   const last=issues[id-1];
-  if(k!==0){sound('oops');return modal('Time glitch!',pic(id-1,'issues',last.title)+'<p>'+last.intro+'</p>'+btn('previous','Try again'))}
+  if(k!==0){sound('oops');return modal('Remember the clues',pic(id-1,'issues',last.title)+'<p>'+last.recap.slice(0,2).join(' ')+'</p>'+btn('previous','Try again'))}
   sound('win');return modal('You remembered!',pic(id-1,'issues',last.title)+'<p>'+last.recap.slice(0,3).join(' ')+'</p>'+btn('close','Back to the story','primary'));
  }
  case 'gag':return flipGag(0);
@@ -325,7 +331,7 @@ function action(a){
  case 'transcript':stopVoice();note='';run.read=true;revealed=!revealed;break;
  case 'radio':case 'spot':case 'proof':{
    const j=['radio','spot','proof'].indexOf(key);
-   if(k===0){advance();sound('win');if(j===2&&!detours[id])note='Good catch! '+issue.evidence[1]}
+   if(k===0){advance();sound('win');if(j===2)note='Good catch! '+issue.evidence[1]}
    else alert(j,['Try the message again. Listen for what changed.',issue.hint,'Look in your notebook. Which fact actually tests BOLT’s idea?'][j]);
    break;
  }
@@ -352,7 +358,7 @@ function action(a){
   const d=save.decor;d.includes(k)?d.splice(d.indexOf(k),1):d.push(k);persist();return cabin();
  }
  case 'foil':return modal('Foil #'+num(k),pic(k,'rare',issues[k].title)+'<h3>'+issues[k].title+'</h3>'+btn('quarters','Back to cabin'));
- case 'bonus':return modal('The other timeline','<img class="bonus" alt="A different version of our station, cadet, robot and lab" src="bonus.webp">'+btn('quarters','Back to cabin'));
+ case 'bonus':return modal('More art from the station','<img class="bonus" alt="A different version of our station, cadet, robot and lab" src="bonus.webp">'+btn('quarters','Back to cabin'));
  case 'audio':case 'large':case 'music':
    if(key==='large'&&reader){save.large=!save.large;persist();return render(false)}
    save[key]=!save[key];if(key==='music'&&save.music)save.audio=true;

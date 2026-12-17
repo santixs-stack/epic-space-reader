@@ -2,175 +2,175 @@
 'use strict';
 const scenes = [
   [
-    "Breakfast was still floating above the tables. Dr. Reyes always cut her toast into triangles and left the corners for Pickle. Today all four corners were there. I called his name. Nothing.",
-    "A yellow rubber duck drifted past my nose. Pickle took that duck everywhere, even to the vet. Once, when the vet tried to weigh him without it, he bit the scale.",
-    "I caught the duck and squeezed it twice. That was our secret whistle. Usually a little green head would pop out before the second squeak. This time I heard a long, thin whistle coming from the wall.",
-    "“Did you hear that?” I asked. BOLT turned off his motor. The whistle kept going. Then the radio on my sleeve crackled. A familiar voice was trying to get through.",
-    "For a second I felt better. The doctor was alive! Then I pictured Pickle in his little round pod, spinning away where nobody could hear him. I flipped to the page with the sandwich stain.",
-    "A torn corner of paper brushed my cheek. I let it go. It followed the duck down the hall. The duck turned left at the lab door. So did the paper. Neither one had feet.",
-    "I put both hands around the pod and tugged. It slipped right through my fingers. Inside, Pickle planted four tiny feet against the glass and tried to help by pushing.",
-    "BOLT grabbed my ankles. “On three!” he yelled. On two I noticed the duck, its soft yellow belly pressed flat against the same screen. We were pulling against something we couldn’t see.",
+    "A rock had hit the dock as the crew returned to Outpost 13. The big door was jammed. I could hear Dr. Reyes, my gran, on the radio, but she couldn’t hear me. Her last words were, “I sent the rescue signal to Pickle’s collar.”",
+    "BOLT unhooked me just as something yellow bumped my nose. Pickle’s rubber duck! Our little green newt slept beside it in his travel pod. Now the duck was floating down the hall alone.",
+    "I caught it and squeezed twice. Our secret whistle. Usually Pickle came running before the second squeak. This time a long, thin whistle came from the wall.",
+    "Every morning Gran knocked three times on the breakfast table. It meant, “Save me a seat.” I knocked three times back.\nThis morning I’d set out her bowl and a little one for Pickle. Both were empty. I wanted to yell for Gran. Instead I asked BOLT to switch off his motor so I could listen.\nThe whistle kept going. Then my radio crackled.",
+    "Gran and I had fitted a tiny message screen to Pickle’s collar so we could send each other notes when our radios got noisy. Now I needed to find that screen. I reached for Gran’s lab notebook. One page was torn.",
+    "A torn corner brushed my cheek. I let go of the duck. The paper followed it down the hall. The duck turned left at the lab door. So did the paper. Neither one had feet.",
+    "I put both hands around the pod and tugged. It barely moved. Inside, Pickle planted four tiny feet against the glass and tried to help by pushing.",
+    "BOLT grabbed my ankles. “On three!” he yelled. On two I spotted the duck, its soft belly pressed flat beside the pod. What was holding them there?",
     "The instant I switched off the fan, the whistle stopped. I lifted the pod with one finger. BOLT, still pulling with all his might, sailed backward into a bin of clean socks.",
-    "“Then why did the duck travel sideways with the pod?” I asked. BOLT looked at the sock. He looked at the duck. “I would like to change my official report.”",
-    "I checked the little air gauge. Plenty left. Pickle touched his nose to the spot where I held my finger against the glass. I hadn’t realized how tightly I’d been holding my breath.",
-    "The duck had a silver ring around its neck. I’d thought it was a necklace. It fit the lock on the pod perfectly. I gave it a twist. Something inside went click. Then something else went ah… ah…"
+    "“Then who was flying the duck?” I asked. BOLT pulled a striped sock off his head. We could still see the torn paper stuck to the duck’s wet beak. BOLT tucked the sock in his pocket. “For luck.”",
+    "“It was the air,” BOLT said. “The fan drew it in, and it carried everything loose along with it.” Pickle had scratched a tiny heart in the fog on the glass.",
+    "I touched a finger to the heart. Pickle put his nose against the other side.\nThe pod latch was too small for my fingers. Pickle nudged the glass beside the duck. Of course. Gran kept the key on the silver ring around its neck. I turned it. Click.\nThen I heard, “Ah… ah…”"
   ],
   [
-    "I nearly missed the next three taps. I was trying to count the pieces of satellite. BOLT was trying to count how many pieces of satellite looked like pizza.",
-    "Pickle pressed his belly against the rail. Each time it shook, his toes curled up. I lifted him a finger’s width above it. His feet went still. I set him down. Three little curls.",
-    "“Someone’s knocking,” I whispered. BOLT shouted HELLO at the window until it fogged up. Out beyond his breath, a small red ship had its nose pressed against our docking ring.",
-    "There was a hand in the window of the other ship. It belonged to a woman with a crooked thumb. I knew that thumb. It had beaten me at thumb wrestling ninety-six times.",
-    "The radio cut out before I could ask why she didn’t just come inside. A red light on the hatch showed the doors were stuck. Our reply would have to take a different way across.",
-    "BOLT fetched a drum. It was deafening in our cabin. Across the gap the doctor kept looking at her watch. Then BOLT set the drum down on the rail. She looked up.",
-    "The speaker had a little silver foot that was supposed to sit flat on the metal. A wad of old bubble gum held it a finger’s width above the rail. I recognized the tooth marks.",
+    "At the window I watched the dock camera play back the crash. A flash lit up the screen. Our little beacon burst into glittering pieces. I’d seen that same flash from my bunk. I hadn’t heard a thing. Now my elbow felt three taps.",
+    "Pickle pressed his belly against the metal handrail under the window. Each time it shook, his toes curled up. I lifted him a finger’s width above it. His feet went still. I set him down. Three little curls.",
+    "“Someone’s knocking,” I whispered. BOLT shouted HELLO at the window until it fogged up. I wiped a circle clear. Beyond the glass, a small red ship hugged our docking ring. Someone at its window raised a hand.",
+    "I knew that hand. The crooked thumb had beaten me at thumb wrestling ninety-six times.\nGran raised three fingers. Then she put her hand down where I couldn’t see it. A second later Pickle’s toes curled up again. Once. Twice. Three times.\nI put my elbow where his belly had been. Something under my sleeve was knocking.",
+    "I waved, but she had turned to check the door. If the rail could bring her taps to my elbow, could it take my answer back to her? I opened the notebook to a sketch of two ships.",
+    "BOLT fetched his birthday drum. It was deafening in our cabin. Across the gap Gran kept looking at her watch. Then BOLT set the drum down on the rail. She looked up.",
+    "A little silver foot under the speaker was supposed to sit flat on the metal. A wad of gum held it just above the rail. The gum had two tiny tooth marks in it. Pickle looked out the window.",
     "“That gum was holding the speaker up!” BOLT protested. “Exactly,” I said. “Think of Pickle’s toes.” I scraped away the gum. Now the speaker could slide down into place.",
-    "I pushed the foot against the rail and tapped three times. On the other side, the doctor held up three fingers. It was the first answer we’d gotten that I was sure she meant for us.",
-    "I drew a line on the foggy window, from her hand to our speaker. The line ran along the docking ring. Then I drew a second line from the broken beacon. Where could that vibration have traveled?",
-    "The doctor pointed past her shoulder. Behind her I saw every missing face from breakfast. Everyone was safe. Everyone was also making the same odd gesture. They were pretending to dig.",
-    "Our station had a special mail chute for sending small things between ships. Mostly we used it to return spoons. Something rattled inside. I put my ear to the slot. Bad idea."
+    "I pushed the foot against the rail and tapped three times. On the other side Gran held up three fingers. It was the first answer I was sure she meant for us.",
+    "I rolled the video back to the flash. No part of Gran’s ship touched the station yet. I played the next few seconds. The docking ring slid into place. Only then did Pickle’s toes curl.",
+    "BOLT ran one claw along the rail. “A solid path, all the way to her ship.” He tapped out our signal again. Gran tapped right back. This time BOLT felt it too.",
+    "Gran pointed at the little mail tube beside the rail. Its light was green. The door for people still showed red. A note came through first. WE’RE CHECKING THE DOOR FROM OUR SIDE. IT MAY TAKE A WEEK.\nThen something else rattled inside. BOLT put his ear to the end. I pulled him back just in time."
   ],
   [
-    "Dr. Reyes had trusted me with the garden for exactly one morning last year. I had watered the plastic plants and entered a wooden spoon in the tallest bean contest. I wanted another chance.",
-    "This time there were two rows of pots with my name on them. I had planted them myself, on the same afternoon, from the same packet. They’d even shared a birthday cupcake.",
-    "BOLT took the temperature of each tray. Same. I poked a finger into each pot. Damp. A fat drop of water hung from the ceiling. “Maybe one tray got more cake,” he said.",
-    "Then I found the doctor’s book lying open between the pots. A bookmark held her place. A little ring of light fell across the page. I held my hand in it while I answered her call.",
-    "The doctor had taught me a trick for solving a mystery. Cross off everything that was the same. I crossed off the seeds, the water and the warmth. The list was getting short.",
+    "The crew had enough food on their ship for weeks. The beans mattered for another reason. Gran and I had promised BOLT that for his birthday he could pick the first bean himself.",
+    "Both trays held seeds from the same packet. BOLT had planted one row and I’d planted the other, side by side on the same day. Each plant had a little flag. All the droopy ones had a B.",
+    "BOLT checked both trays with his thermometer. Same temperature. I pressed a finger into each pot. Both damp. BOLT pulled the B flags out and slipped them into his pocket.",
+    "“Maybe you should plant my row again,” he said. “Without me.”\nI knew that feeling. Last year I’d watered a plastic plant every day for a month. Gran let me figure it out when I was ready. Which was the day I tried to eat a plastic pea.\n“Let’s find out what’s different first,” I said. A circle of light fell across Gran’s open notebook.",
+    "Gran had taught me a trick for solving a mystery. Cross off everything that was the same. I crossed off the seeds, the water and the warmth. The list was getting short.",
     "I slid the book into the next row. The words disappeared in the shadow. I slid it back. I could read again. The little circle of light ended exactly where the healthy leaves ended.",
-    "I had nearly missed him. A green newt curled up beside a green switch looks an awful lot like a leaf. Except that most leaves don’t yawn when you tickle them.",
-    "One yellow leaf came off in my hand. “If we fix this, will it turn green again?” I asked. BOLT found a ruler. “Let’s watch for new leaves instead. New leaves count too.”",
-    "I left the soil damp and turned on the lamp. We took a picture every morning. For two days the pictures looked the same. On the third, a green curl appeared between two tired leaves.",
-    "I pulled out our first picture. Both trays had wet soil in it. Only one had enough light. If wet soil alone could feed a plant, why had our two pictures looked so different?",
-    "At the end of the week I measured the new growth. I was so proud I almost called the doctor to brag. Then I remembered that the whole crew was counting on these plants for food.",
-    "I set aside a packet of seeds to send through the mail chute. As I tied the string, a red speck slid across my knuckle. I held still. It vanished. Then it came back."
+    "The switch sat beside a timer. A tiny green tail had been keeping the timer from clicking into place. Pickle looked up from my shoulder and yawned.",
+    "“What if those leaves stay yellow?” BOLT asked. I handed him Gran’s ruler. “Let’s watch for new ones.” He laid the ruler beside the shortest plant and took its picture.",
+    "We turned on the lamp and kept the soil damp. Every morning BOLT took another picture. On the third day, a green curl showed up between two tired leaves. By the end of the week it had opened.",
+    "I pulled out our first picture. Both trays had wet soil in it. Only one had enough light. If wet soil alone could feed a plant, why had our two rows looked so different?",
+    "“The leaves needed light to make food,” BOLT said. He put the B flags back. Then he planted a new flag beside mine. It had two letters on it. US.",
+    "I sent Gran all seven pictures through the mail tube. I slipped in a drawing BOLT had made of his birthday dinner.\nHe’d drawn two chairs. One for Gran and one for me. I found BOLT standing behind my chair holding a tray.\n“Where do you sit?” I asked. He looked surprised. “I’m the helper.”"
   ],
   [
-    "The blinking dot crawled across my shoe as I stepped aside. The arrow stayed put. At least we had learned one thing. Somewhere on this station, somebody was terrible at drawing arrows.",
-    "Behind my heel was a little picture scratched into the floor. A lamp, a bent line and a square. A single greasy fingerprint sat right where the line changed direction.",
+    "The rock that hit the dock had knocked the door lamp crooked. Its light was supposed to hit a little glass circle above the door. My shoe was nowhere near that high.",
+    "Behind my heel was a picture scratched into the floor. A lamp, a bent line and a square. Gran drew plans like that whenever she ran out of paper.",
     "BOLT leaned in for a closer look. His shiny forehead caught the light. A red dot bounced off his head and landed on the lower of two little glass circles beside the hatch.",
-    "Confetti shot out of the ceiling. A trumpet blasted the first three notes of Happy Birthday. BOLT sang the next thirty. I held both hands over my ears and hit the radio with my elbow.",
-    "The doctor made me promise I would leave BOLT’s head out of the next experiment. I made her promise to tell me where she kept the earplugs. Only one of us kept our promise.",
-    "I held up a clear piece of plastic. The beam went straight through. My sleeve blocked it completely. I needed something that would do what BOLT’s forehead had done, only a little higher.",
+    "A trumpet blasted the first three notes of Happy Birthday. BOLT went very still.\n“Is that what Gran sang when she put my battery in?” he asked.\n“Every word.”\n“I thought it was the sound people made when a robot worked.”\nThen the trumpet started over. And over. And over.",
+    "Gran hummed the tune over the radio. BOLT hummed along. I reached for her notebook. On the first page she’d drawn a ball bouncing off a wall.",
+    "I held up a clear piece of plastic. The beam went straight through. My sleeve blocked it. I needed a surface that would do what BOLT’s shiny forehead had done, only a little higher.",
     "I wiped the glass with my cuff. A red dot slid down the wall, across the floor and up my leg. Pickle chased it all the way to my knee.",
     "I had been turning the stand too fast. This time I marked where the dot landed after each little turn. One mark was on the ceiling. Another was right beside the top circle.",
     "I turned the mirror until the red dot filled the upper circle. The latch sprang back. The trumpet took a big breath. I braced myself. For once it stayed quiet.",
     "“Look at the marks,” I said. “The lamp stayed in the same place. We never touched its brightness knob. What did we change every time the spot moved?”",
-    "Beyond the door sat the station’s party robot, guarding a cake that was almost as old as I was. He had no eyes. Every time my shoe squeaked, his head snapped toward the noise.",
-    "We got past him with frosting on our elbows. Behind the cake I found a clean rectangle in the dust. Somebody had moved a box recently. I gave the heavy door one last shove."
+    "Inside, the cake cart rolled toward my squeaky shoe. I saw the key in a paper envelope under the plate. The cart was built to find a party by following the noise. Every step I took sent it rushing past.",
+    "Frosting dripped between BOLT’s claws. The plate tipped. He could catch the cake or catch the key.\nHe caught the cake.\nFor a second he looked so pleased I almost cheered. Then we heard a little metal sound under our feet."
   ],
   [
-    "The grate ran the whole length of the cargo bay. At the far end was a sign that said LOST PROPERTY. Someone had drawn an arrow pointing straight down. Very funny.",
-    "The spoon was the shiniest thing down there. The key was just a lump of gray paper with one tooth sticking out. The little brass token had a picture of the station on the front.",
+    "“I can bake another cake,” he said. “I can’t make another key.” I sat beside him. “Good. Then we’ll get this one back.” We peered through the grate together.",
+    "A brass token lay on the left. A shiny plastic spoon lay on the right. In the middle was our little paper package. One dull tooth of the steel key poked out.",
     "BOLT pushed his face so far between the bars that his headphones squeaked. He could reach the opening with a claw, but he couldn’t close his fingers around anything.",
-    "A red light blinked on the crane controls. Dr. Reyes had left a message beside an old picture of herself holding up a chain of paper clips. I pressed play.",
+    "I remembered the time I’d dropped Gran’s ring down a drain. I’d stood there for an hour trying to get it back with a piece of string. When I finally told her, she’d asked just one question. “Can you draw me where it fell?”\nI drew three boxes on a napkin. BOLT put an X in the middle one. Then he drew a hook hanging over it.\nWe looked up together. The dining room shared a ceiling rail with the cargo crane.",
     "“See that?” I asked. “The clips were inside her pocket.” BOLT gave the paper around our key a long look. “Well,” he said, “I suppose you could call that a very small coat.”",
     "The old cargo crane could reach every slot in the floor. Someone had drawn three lines on the wall to mark where it should stop. The middle line was almost rubbed away.",
-    "I nudged the control stick. The crane rolled sideways with a noise like a shopping cart full of forks. The spoon began to tremble. For a second I thought it would jump.",
-    "Then I noticed that the coin was trembling too. Even my teeth were trembling. I stopped the crane. Everything settled. To find out what the magnet could really lift, I had to get it closer.",
-    "I moved the crane to the middle mark and lowered the magnet. The little package stood on one end. Then it leaped the last bit of space and stuck tight. The paper didn’t even tear.",
-    "“You’ll have to drink your soup from a cup,” I said. BOLT looked from his reflection in the spoon to the dull gray tooth of the key. “That seems terribly unfair.”",
-    "There were twelve cabinets in the cargo bay. Eleven had neat little numbers. The blue one had a wet patch the shape of a hand. When I put my hand over it, the fingers lined up.",
-    "“Did you come here earlier?” BOLT asked. I shook my head. I’d never even seen this cabinet. As I slid the key into the lock, a single drop of water slid up my sleeve."
+    "I nudged the stick. The crane rattled like a shopping cart full of forks. The spoon began to shake. For a second I thought it would jump.",
+    "Then I noticed the token was trembling too. Even my teeth were trembling. I stopped the crane. Everything settled. To test the magnet, we had to bring it closer.",
+    "BOLT lined up his drawing with the grate. I moved the magnet to the middle and lowered it. The package sprang up and stuck tight. BOLT lifted it through the slot. The paper didn’t even tear.",
+    "“That spoon is plastic under the silver paint,” I said. BOLT looked from his bright reflection in the spoon to the dull gray tooth of the key.",
+    "“It’s the steel that matters,” he said. “Even through a paper coat.” He put the key in my hand. I closed his claw around it. “You got it back. You turn it.”",
+    "BOLT turned the lock on the blue cabinet. His claw came away wet. A drop crawled up my sleeve.\n“If the outside’s this wet,” he said, “imagine how much water is inside.”\nWe pressed our noses to the little window. Well, I pressed mine. BOLT made do with a headphone."
   ],
   [
-    "The crew needed that water to make the trip home. I checked the gauge with my own eyes. Then I checked it upside down, which was easy in orbit and made absolutely no difference.",
+    "I checked the gauge. Then I checked it upside down, which was easy in orbit and made absolutely no difference. Pickle drew a mustache on the foggy window. A drip gave it a beard.",
     "Pickle rubbed a clear patch on the window. A minute later it went cloudy again. He rubbed harder. I started to laugh. Then I realized that the glass was getting wet all by itself.",
     "At the end of a blue pipe, a bead of water swelled up like a balloon. It hung there until BOLT poked it. The bead broke free and landed right between his eyes.",
-    "“I’ve found the thief,” he said. “It’s the pipe.” I dried it with a towel. There wasn’t a single crack. The next drop appeared in a completely different spot.",
-    "I called up the doctor’s diagram. A long arrow led from a tray to a blank space. Another arrow led from that empty space to a tank. Where was the middle part of the machine?",
-    "BOLT suggested that the doctor had run out of ink. Then I breathed on his shiny face. A patch of mist appeared where my breath had touched it. Maybe the empty space was important.",
-    "“How long has that boot been under there?” I asked. BOLT said he would answer as soon as he had spoken to his lawyer. The mushroom gave a tiny wobble.",
-    "I followed the drain with my finger. Every drop we collected would run into that boot unless I changed the pipe. And even a perfectly aimed pipe was useless without a cold place for drops to form.",
+    "“It’s leaking,” BOLT said. I dried the pipe. There wasn’t a single crack. The next drop appeared in a different spot.\nI felt the pipe with the back of my hand. Cold. I touched the window. Cold again. Pickle’s mustache had vanished under a fresh coat of mist.\nWhat could put water in two places without leaving a trail between them?",
+    "Gran’s diagram showed a tray, an empty space and a tank. One arrow went up from the tray. A second came down from the empty space. I ran a finger over the blank part. No missing ink.",
+    "“Maybe Gran ran out of ink,” BOLT suggested. I breathed on his shiny face. A patch of mist appeared where my breath had touched it. Maybe the empty space was important.",
+    "BOLT pulled the boot away. “I put it there when the drain came loose,” he confessed. “I was going to fix it after breakfast.” He glanced at the mushroom. “Several breakfasts ago.”",
+    "I followed the drain with my finger. Every drop would run into the boot unless we turned the pipe. Even a perfectly aimed pipe was useless without a cold place for drops to form.",
     "I turned the plate cold and aimed the drain at the tank. A silver trail appeared. Little drops bumped into their neighbors, joined together and made bigger drops. The gauge moved up one line.",
     "“Then what’s filling the tank?” I asked. BOLT peered under the tray to see if I was hiding a hose. I reminded him the door had stayed sealed all night.",
-    "I drew a line across the tank where the water had been yesterday. We waited until the little waves touched the mark. BOLT offered to celebrate with a glass of water. I chose a very small one.",
-    "On the other side of the glass, someone was trying to wave at us. I wiped the last of Pickle’s mustache off the window and waved back. The hand stopped moving."
+    "“Water can hide in the air,” BOLT said. He breathed on the window and drew Pickle a fresh mustache. “Cold glass brings it back.” We watched the last few drops roll into the tank.",
+    "BOLT fitted the tank into the small cargo tube that ran beside the mail tube. A picture showed a green lamp and an arrow. The lamp meant Gran was ready to catch the tank.\nI saw Gran waving through the window. The lamp stayed dark. BOLT took his claw off the SEND button."
   ],
   [
-    "Without the signal lamp, the crew couldn’t tell when it was safe to open the cargo hatch. The water was ready. The beans were ready. The only thing holding up dinner was an electrical problem.",
+    "Green footprints led us to the lamp’s switch board. Pickle was asleep across the switches. Every few seconds his belly went up, his feet went out and a tiny snore came out of his nose.",
     "I tried the spare button beside the door. Nothing. The little picture on the board showed a road shaped like a rectangle. A lamp sat halfway around it like a tiny round house.",
-    "Pickle’s snores came in short bursts. BOLT translated them very seriously. I asked him if he was sure. He played the recording backward. It was even ruder.",
-    "I lifted Pickle onto my shoulder. Under his belly I found two tiny dents in the red paint and a bit of green fluff. Across the cabin, the radio came alive.",
+    "A toy truck stuck out from under Pickle’s belly. BOLT used it to haul tools along the workbench. I rolled it back and forth beside the little picture of the road. That gave me an idea.",
+    "I lifted Pickle onto my shoulder. A long scratch ran across the case from the spot where the rock had hit the dock. The cover had popped open.\n“We could wave to Gran and just send the tank,” I said. BOLT shook his head. “Yesterday I grabbed the cake because I wanted everything to be fine. Today I’d like to know it’s fine.”\nHe took the little road map off the case and smoothed it flat for me.",
     "“A working lamp, a good battery and no light,” I said. “That leaves the road.” BOLT stared at me. I showed him the line that ran all the way around the board.",
     "I traced the line with a fingertip. From the battery to the lamp, the line stopped once. From the lamp back to the battery, it stopped again. My finger could cross the gaps easily.",
     "The two levers looked like tiny drawbridges. BOLT held a toy truck over the first gap. “What if the driver takes a really big run at it?” he asked.",
-    "I lowered the first little bridge. The path to the lamp was clear. The path back was still broken. A green light on the battery told me it was ready to try again.",
-    "I pressed the red switch and the blue switch into place. Both metal ends touched. Light flooded the cabin. Pickle woke up, saw his bed had vanished and went straight back to sleep in my hair.",
+    "We rolled the truck over the red switch with a finger for a bridge. It reached the lamp. Then it fell straight through the blue gap on the way home. Pickle caught it in his mouth.",
+    "BOLT pressed the red switch. I pressed the blue one. The ready lamp shone green. Pickle opened one eye and went straight back to sleep in my hair.",
     "I drew the entire loop on the foggy corner of the window. “Pretend you’re the truck,” I said. “Show me how to get all the way home if I lift either bridge.”",
-    "The lamp outside our hatch blinked its ready signal. A row of thumbs went up across the docking ring. Our water tank slid safely into the waiting hands of the crew.",
-    "I was about to ask what they wanted for dinner when the doctor held something orange up to the window. It had far too many legs to be a bean."
+    "“One gap and the truck can’t get home,” he said. “Same for the current.” This time he pressed SEND. The tank slid into Gran’s arms. She held it up like a trophy.",
+    "A parcel came back. Inside was Gran’s pet newt, Pepper, curled up in her carrier. Pickle put his nose against his sister’s. A note said Pepper missed him. There was a photo too.\nGran had finally got the cover off the big door. The photo showed a crack across the mirror that aimed its beam. Now we knew why the crew was stuck."
   ],
   [
-    "One little shrimp kept swimming from rock to rock. It scraped the first rock with its front feet, moved to the next one and did the same thing. It had been around the tank three times.",
+    "Normally he followed the shrimp through the passage at feeding time. Today only one shrimp came out. It scraped a rock with its front feet, moved to the next rock and scraped again.",
     "The tank was the cleanest I’d ever seen it. No smudges. No green fuzz. No little trails where the shrimp had eaten their way across the glass. I looked at BOLT.",
-    "Behind his back he was holding a very wet sponge. “I thought I was helping,” he said. For once he didn’t make a joke. He had spent a whole afternoon polishing those rocks.",
-    "A yellow fish came right up to him and blew a bubble the size of a grape. BOLT put the sponge away. “Can we fix it before anybody gets hungrier?”",
-    "I remembered the bean trays. The leaves had made food using light. Was the slippery stuff on the glass doing the same job down here? The doctor kept a little microscope beside the tank.",
+    "BOLT brought out a very wet sponge. “I thought I was helping,” he said. For once he didn’t make a joke. He’d spent a whole afternoon polishing those rocks.",
+    "Big Fin pressed his mouth to the glass. BOLT pressed his claw against the same spot.\n“I did it again,” he whispered.\n“Did what?”\n“I tried to make something nice and made it worse.”\nOn the back of his sponge was a tiny green patch. A shrimp reached for it. When BOLT moved the sponge, the shrimp followed. Big Fin moved too. Then the shrimp ate the last speck and stopped.",
+    "I remembered the bean trays. The leaves had made food using light. Was the slippery stuff on the glass doing the same job down here? Gran kept a little microscope beside the tank.",
     "Under the lens, one dot of green turned into a crowd of tiny shapes. I could see a thin trail where something had scraped them away. At the end of the trail sat a very small shrimp.",
     "The label was peeling up at one corner. BOLT had cleaned around it by accident. “Best mistake I ever made,” he said, and carefully moved the patch to a new rock.",
     "We had a sunlamp, a little patch of green and two groups of hungry animals. If we put everybody in together, the shrimp might eat every last speck before it had time to grow.",
-    "First we let the algae spread. Then we moved the shrimp across. Only after I counted a whole new batch of baby shrimp did we bring the fish. It took days to get the order right.",
+    "First we let the algae spread. We fed the animals from our spare food tin while we waited. After a few days we moved the shrimp across. Once they were eating well, we brought the smaller fish.",
     "“Suppose we invited twenty more guests to dinner,” I asked. “Would that make more dinner?” BOLT counted the fish a second time. “I see a small problem with my guest list.”",
-    "We still had one fish to move. Big Fin guarded the exit like a goalkeeper. BOLT pulled a tiny pair of swimming goggles over his headphones. “How do I look?”",
-    "When the shrimp finally climbed off his head, BOLT asked the question I had been afraid to ask. “How does a room full of plants disappear from a space station?” The doctor turned her camera around."
+    "We still had one fish to move. Big Fin guarded the passage between the tanks like a goalkeeper. BOLT pulled a tiny pair of swimming goggles over his headphones. “My turn to help.”",
+    "With Big Fin safely across, BOLT drained the old tank and we slid it away from the wall. There was the number. Mirror 413! I sent a note to Gran. She ordered it from the depot on the Moon below us.\n“I left the new tank a bit dirty,” BOLT said. I watched the shrimp eating. “Looks like dinner to me.”"
   ],
   [
-    "There was a second signature on the pickup order. It was a crooked little drawing of a duck. I put that duck on everything I signed. Even the missing feather on the tail was right.",
-    "The lander’s camera showed a dusty hill, a stretch of flat gray ground and a single set of boot prints. They started at the crate. They stopped in the middle of nowhere.",
-    "I swung the hook over the handle. On Earth the test crate had pulled the needle all the way to the sixth mark. Here it barely reached the first one. Had I picked up an empty box?",
-    "BOLT wiped a bean from the corner of his mouth. He explained that he had been testing our emergency lunch supply for freshness. The test, he said, was going extremely well.",
-    "I turned the camera toward the lid. A red wax seal stretched from the top of the crate down the side. Even the tiny duck pressed into the wax was in one piece.",
-    "Then the doctor showed me a video of an astronaut hopping across the Moon. Each hop carried her high above the dust. Her boots were still the same size when she landed.",
-    "I tried lifting the crate a few centimeters. The needle rose to one bar again. I set it down and tried a second time. Same answer. BOLT suggested we ask for a better needle.",
-    "“Wait,” I said. “There are two blanks on this screen.” One had a picture of a packing list. The other showed the hook. I had been trying to put the same answer in both.",
+    "The label said six kilograms. The hook expected six bars on its gauge. It showed one. BOLT leaned over my shoulder. “Are we about to make a very expensive trip to pick up an empty box?”",
+    "The lander camera showed a dusty hill, four deep tracks and a crate with a blue seal. The number on the side was 413. At least we were looking at the right box.",
+    "I swung the hook over the handle. On Earth this exact crate had pulled the needle to the sixth mark. Here on the Moon it barely reached the first one.",
+    "On the edge of my desk was BOLT’s drawing of the birthday table. Two chairs. I picked up my pencil and added a third.\n“Who’s coming?” he asked.\n“Someone who helped me get a key out of a floor.”\nHe stared at the chair for a long time. Then he pulled up the picture of the crate taken on Earth. “I want to get this right,” he said. “Let’s see if anybody opened it.”",
+    "I turned the camera toward the lid. The blue seal ran from the top of the crate down the side. Even the tiny duck stamped into the wax was in one piece.",
+    "BOLT found an old film of Gran hopping across the Moon. Each hop carried her high above the dust. She looked as light as a feather. I knew for a fact Gran weighed quite a bit more than a feather.",
+    "I tightened the line until the crate was just about to lift. The needle rose to one bar. I let the line go loose and tried again. Same answer. BOLT suggested we ask for a better needle.",
+    "BOLT played the clip of Gran hopping on the Moon again. Her boots hardly seemed to pull her down. Yet she’d brought every bit of both boots home. What if the same thing happened to our crate?",
     "I left the cargo list at six kilograms and set the hook to one bar. A green circle appeared around the handle. The lander carried the whole crate inside without spilling a thing.",
-    "“If that happened to you,” I asked, “would you leave five of your six favorite spoons on Earth just because you went to the Moon?” BOLT hugged his lunch bag protectively.",
-    "By the time the ship arrived, I’d drawn the boot prints from memory. Beside the last print there was a faint circle in the dust. It was just big enough for a person to step through.",
-    "The crate made a little bump against the dock. Then it made another bump. I checked the camera. The dock had stopped moving. Whatever was making that second bump was inside."
+    "“If Gran gets lighter on the Moon, does she leave five sixths of herself behind?” I asked. BOLT studied the video. “She does seem to have the usual number of elbows.”",
+    "“Same mass. Smaller pull,” he decided. The lander docked at the cargo bay. We checked the number and the seal once more before I lifted the lid. There, in a nest of striped packing sleeves, was our mirror. Whole.",
+    "I set the crate beside a warm vent. BOLT went for the cart. When he came back, the box gave a little bump. Then another. I looked down at the two empty pet beds beside the vent.\n“BOLT, where are Pickle and Pepper?”"
   ],
   [
-    "The newt on my shoulder and the eyes in the crate blinked at the same time. I blinked back. It seemed polite. BOLT started taking attendance and lost count before he got to three.",
+    "I squeezed Pickle’s duck twice. A nose popped up beside the mirror. I blinked and it was gone. Then a nose popped up at the other end. Same nose? Different nose?",
     "Something the color of a lime slid along the edge of a box. I could see the feet clearly until they crossed a dark green stripe. Then I couldn’t tell where one foot ended and the next began.",
     "BOLT held a funnel to the side of his head. A squeak came from the left. He turned left. The next squeak came from the right. He turned right. The funnel stayed behind.",
-    "I put my finger on the stripe I was watching. For a moment nothing happened. Then a little pink tongue reached out of the pattern and tasted my glove.",
+    "I held out the duck. A little pink tongue reached out of the stripes and tasted my glove. I nearly grabbed the first newt I saw.\n“Wait,” BOLT said. “If you take one out and see one again, how will you know the first one didn’t climb back?”\nThat was exactly the sort of thing Pickle would do. We needed to see them together.",
     "I remembered a game we played on Earth. We hid paper moths on tree bark. My brown moth disappeared from two steps away. My bright pink one was so easy to find that a bird stole it.",
-    "I laid out two mats. One looked just like the boxes. The other was plain. Pickle climbed down to see if it tasted like the boxes.",
-    "BOLT held the scanner steady. On the striped mat I saw one head and what seemed like fourteen legs. On the other mat, every tiny toe had a shadow of its own.",
+    "I laid out two mats beside the crate. One looked just like the packing. One was plain. BOLT put the duck between them and pointed the scanner at the floor.",
+    "BOLT held the camera still. I squeaked the duck. A green blur raced toward it. Another raced back. On the stripes I could make out one head and what seemed like fourteen legs.",
     "But the little runners kept swapping places before I could count them. “Hold still,” I begged. They ran faster. Maybe we could make the picture hold still instead.",
     "We froze a picture of the plain mat. I circled one tail with my finger. BOLT circled a second tail. We followed each tail all the way to its own grinning face.",
     "I laid the two pictures side by side. Same creatures. Same camera. Only the surface beneath them had changed. “Maybe the box is better at hiding them than they are,” I said.",
-    "One newt had a bent antenna, just like Pickle. So did the other. Each had a tiny bare patch above its left eye where Pickle had once tried to wear a sticker.",
-    "I took off the silver collars and put them under the scanner. The numbers matched right down to the last digit. I checked the station calendar. Then I checked it again."
+    "“The stripes hid the edges,” BOLT said. Pickle had one bent antenna. Pepper had two straight ones. There they were in a single picture, each trying to swallow the same end of the duck.",
+    "We tucked both newts into their carrier with the duck between them. BOLT counted noses one last time. “One. Two. And a beak.” He rolled the cart to the crew door.\nThe new mirror was the right size. But the marks showing which way to aim it had been scratched off in the crash. Earth kept a copy of the plan."
   ],
   [
-    "I turned the radio down. The sound in my ears stopped, but my hands were still shaking. We had two copies of Pickle, a package I didn’t remember sending and one very important call to make.",
-    "BOLT waved his new nose over the radio. He claimed it could smell a broken machine from three rooms away. So far it had found an old onion and a sock that belonged to nobody.",
+    "The screen still glowed. The desk lamp still shone. BOLT leaned over the speaker wearing a red nose he’d found in the birthday box. He squeezed it. For a second all I could hear was a squeak.",
+    "BOLT took off the nose. “Can Gran hear that noise too?” he asked. I tried her channel. Her voice came through loud and clear. She could talk to us, but we still needed a way to talk back.",
     "The solar camera showed a curl of light rising from the edge of the Sun. A warning had appeared on the radio log at almost the same moment our call disappeared.",
-    "I found a map of the path our message usually took. A curved line ran down toward Earth and bounced along above the clouds. Today a patch of the line was blinking red.",
+    "I found a map of the route our request took. The first line went down to a radio station on Earth. From there, another line bounced along high above the clouds to the team that kept the plans. That part was flashing red.\nBOLT put his claw on the tiny dot that was our ship. “Do we really have to go all the way to Earth just to ask your gran what to do?”",
     "There was another map underneath. This one was tiny. It showed a line from my desk, down the wall, across the docking ring and into the rescue ship. It got nowhere near Earth.",
     "“Remember the rail?” I asked. “When we couldn’t get a sound across the gap, we found a path that joined us.” BOLT put his ear to the wall. “This time,” I said, “try a plug.”",
-    "The face on my screen had my freckles. It had my hair. It even had the little chip in my front tooth. I covered my mouth. The boy on the screen did something different.",
-    "He held up a drawing of a duck with a missing tail feather. Then he pointed at BOLT. My robot backed away from the screen until his headphones touched the wall.",
-    "I saved the message before we lost another word. We waited for the red patch on the map to fade. The second it cleared, I sent the whole recording down to Earth.",
-    "I showed BOLT the two lamps beside the radio. They had been shining the whole time. He could see the proof with his own eyes. So why was he trying so hard to change the subject?",
-    "“Have you seen that kid before?” I asked. BOLT nodded. “When?” His answer came out so softly that I almost missed it. “Tomorrow morning. You made me promise to keep it a secret.”",
-    "The little printer under the desk started to hum. A picture slid out face down. BOLT reached for it. For the first time since breakfast, I was quicker than he was."
+    "There were a hundred things I wanted to tell her. All I got out was, “We saved you a seat.” Gran put her hand on the screen. “I know. I felt you knock.”",
+    "Gran asked us to send Earth a photo of the mirror and its number. BOLT held up a picture of us practicing on a model door a few months ago. “Send this too,” he said. “Ask if it works the same way.”",
+    "I saved our request with both pictures. We waited for the red patch on the map to fade. When the alert cleared, I sent everything to Earth. A little check mark appeared beside each picture.",
+    "“What was still working when the call went quiet?” I asked. BOLT looked at the two little lights on the desk. One shone on his drawing. The other lit Gran’s face on our screen.",
+    "“The cable worked,” he said. “Your lamp never even blinked.” He drew a circle around the red patch on the map. “Only that part of the trip was blocked.”",
+    "The printer hummed. Earth’s reply had a little drawing of our practice door. Underneath, someone had written SAME STEPS. USE YOUR TRAINING FILM.\n“I never made a film,” I said.\n“You didn’t,” BOLT said. “I did.” He pressed PLAY."
   ],
   [
-    "“How do I know you’re me?” I asked. The boy held up a pair of purple underpants with a hole where the ceiling hook had caught them. All right. That was pretty good proof.",
-    "Under the sticker was a photograph of the Moon lab with a silver ring around its door. The boy said the last person to walk through it had left boot prints that stopped suddenly in the dust.",
-    "“So you sent the duck?” I asked. “And the crate. And the note about the beans,” he said. “I tried to send a longer note, but someone ate the bottom half.” Both Pickles burped.",
-    "We held our palms up to the glass. His fingers met mine exactly. “I’m scared,” I told him. “I know,” he said. “I was there yesterday. You can still do the next little bit.”",
-    "Dr. Reyes had drawn the model in three parts. There was a line between each part and the next one. Suddenly I recognized the little picture that had been scratched into the floor beside my shoe.",
-    "We had already fixed a lamp, turned a beam and sent a message through metal. We had never tried to do all three together. I tore the diagram into strips and laid them on the floor.",
-    "One strip had a picture of my hand on the rail. Another had the mirror. The last one showed two ends of a wire. Pickle walked across them and mixed them up again.",
-    "“Start with what you need,” I told BOLT. “If we want the sensor to light up, what has to be there for the mirror to turn?” That gave us a place to begin.",
-    "I closed the loop. Light shot across the model. I aimed the mirror. The top circle turned green. Then I tapped the rail once, twice, three times. The floor answered under my feet.",
-    "“You’ve got one sock on your head,” I said. “How about we try the exact same steps without any socks at all?” He reached up. Just then a second BOLT reached down.",
-    "The second BOLT waved at a third BOLT. Soon the room was full of robots. Every single one was asking me where I’d put his other sock.",
-    "When I turned to thank the boy in the glass, I saw only my reflection. Do the next little bit. I put a pencil and a fresh sheet of paper beside the radio. At the bottom I drew a duck with one feather missing."
+    "“You kept that?” I asked. BOLT opened a folder full of short films. Each one showed me getting something wrong, trying again and finally getting it right. He’d saved them since his very first week.",
+    "In the film I held up a rubber duck. “This is the crew,” little me said. I parked the duck behind a round model door. “We have to get everybody home.”",
+    "BOLT paused the film. In the glass I could see both of us, side by side. “I always stop here,” he said. “After this part you give me the controls.”",
+    "I remembered that day. I’d let BOLT try once. When he got it wrong, I’d taken the controls back. I thought I was helping.\n“I should have let you finish,” I said.\n“I was really slow.”\n“So was I. You’ve got nine minutes of proof.”\nI put the practice door on the desk and slid the controls across to BOLT. This time I kept my hands in my pockets.",
+    "I handed him a pencil. BOLT drew three pictures. A lamp. A mirror. A hand on a rail. I recognized the bent line in the middle picture. I’d seen it on the floor outside the dining room.",
+    "“We’ve already done every part,” he said. “Just never all at once.” He took his lucky sock out of his pocket and pulled it over one headphone. Pickle wandered across the drawings and mixed them up again.",
+    "BOLT picked up the sketch of the rail. “The crew can’t come through until the sensor turns green.” He set that drawing at the end of the row.",
+    "“What would I need before the mirror could do anything?” he asked. I nearly told him. Then I took my hands out of my pockets and sat on them instead.",
+    "BOLT closed the loop. Light shot across the model. He aimed the mirror. The upper circle turned green. He tapped the rail three times. The little door slid open. The duck fell out.",
+    "“One way to find out,” I said. BOLT reset the model. He laid the same three drawings in the same order. He reached up to the striped sock on his head.",
+    "The duck came through again, even with the sock on the floor. At the real door BOLT switched on the lamp. A dozen BOLTs stared back at us from the shiny walls. Every one of them looked nervous.",
+    "“I’m right here,” I said. The upper sensor turned green. BOLT tapped the rail three times. A moment later, three taps came back. The big door opened.\nThe whole crew cheered. Gran stepped through carrying a folding chair. On the back she’d painted BOLT in enormous orange letters. He stared at it. “Who’s going to serve dinner?”\n“Tonight?” Gran said. “Me.”"
   ]
 ];
-const effects=['ACHOO!','TAP TAP!','PING!','CLUNK!','POOF!','DRIP!','ZAP!','BLUB!','BUMP!','SQUEAK!','BZZT!','KNOCK!'];
+const effects=['ACHOO!','TAP TAP!','PING!','CLUNK!','POOF!','DRIP!','ZAP!','BLUB!','BUMP!','SQUEAK!','BZZT!','TAP TAP!'];
 const endings=[3,7,2,4,2,3,7,5,2,3,7,5];
 const artSheets=['ab.webp','cd.webp','ef.webp','gh.webp','ij.webp','kl.webp'];
 let reader=null;
@@ -205,30 +205,32 @@ function pages(i){
  const s=issues[i],a=scenes[i],img=(n)=>art(i,n,s.place+' • scene '+(n+1)),cover=pic(i,'issues',s.title);
  const res=[
  [[img(0),s.intro,'Cadet'],[img(1),a[0]],[pic(1),s.joke,'BOLT']],
- [[img(2),a[1]],[img(3),a[2]],[pic(7),a[3],'','KRRRK!']],
- [[pic(8),s.signal,'Dr. Reyes'],[pic(2),a[4]],[null,s.log,'FIELD LOG  •  '+s.topic],[img(4),a[5]]],
+ [[img(2),a[1]],[img(3),a[2]],[null,a[3]]],
+ [[pic(8),s.signal,'Dr. Reyes • Gran'],[pic(2),a[4]],[null,s.log,'FIELD LOG  •  '+s.topic],[img(4),a[5]]],
  [[img(5),s.find],[cover,a[6]],[pic(7),a[7]]],
- [[img(6),a[8]],[pic(1),s.claim,'BOLT'],[pic(2),a[9],'Cadet']],
- [[pic(endings[i]),a[10]],[pic(7),a[11]],[img(7),s.finish,'',effects[i]]]
+ [[img(6),a[8]],[pic(1),s.claim,'BOLT'],[pic(2),a[9]]],
+ [[pic(endings[i]),a[10]],[null,a[11]],[img(7),s.finish,'',effects[i]]]
  ];
  if(detours[i]){
    const d=detours[i];
-   const story=[
-   ['The party robot chased the loudest sound in the room. BOLT crept over the foam and set the drum pounding. While the robot danced, BOLT flew past him with the cake.', 'We got frosting on our elbows. Behind the cake I found a clean rectangle in the dust. Somebody had moved a box recently. I gave the heavy door one last shove.'],
-   ['BOLT dodged the nets and picked up a patch of algae. A shrimp followed him. The fish followed the shrimp. Our little parade swam right out of the tank.',a[11]],
-   ['A glitch made a whole crowd of BOLTs! One found the mirror. Another carried it across the solid tiles to the lamp. They aimed the beam together and the extra robots zoomed back through the gate.',a[11]]
+
+   const chase=[
+    'BOLT tiptoed across the foam and started his drum. The cart rolled straight toward the beat. He scooped up the plate, key and all, and floated toward the exit.',
+    'BOLT dodged the nets and held out a tuft of algae. A shrimp climbed onto his head to reach it. Big Fin followed the shrimp. Our little parade swam through the passage.',
+    'The extra robots were reflections in the polished walls. I watched the real BOLT cross the solid tiles, carry our new mirror to the lamp and aim the beam. He reached the exit and looked back at me.'
    ][d.row];
-   res[5]=[[pic(d.row*3,'gags'),a[10]],[pic(d.row*3+1,'gags'),story[0]],[pic(d.row*3+2,'gags'),['That was a piece of cake. Can I have another piece?','I think my new hat has legs.','I counted all of me. There’s one left. I hope it’s me.'][d.row],'BOLT']];
-   res.push([[pic(7),story[1]],[img(7),s.finish,'',effects[i]]]);
+   const line=['I have the key! And the cake! Wait. Why is my claw getting slippery?','I think my new hat has legs.','I can do the last part. Will you stay and watch?'][d.row];
+   res[5]=[[pic(d.row*3,'gags'),a[10]],[pic(d.row*3+1,'gags'),chase],[pic(d.row*3+2,'gags'),line,'BOLT']];
+   res.push([[null,a[11]],[img(7),s.finish,'',effects[i]]]);
  }
  return res;
 }
 function spread(i,idx){
  const body=pages(i)[idx];
- return '<div class="spread" aria-label="Comic page '+(idx+1)+'">'+body.map(([visual,t,speaker,fx],j)=>
- '<article class="frame '+(!visual?'logcard':'')+'" style="--delay:'+j*.09+'s">'+
+ return '<div class="spread '+(body.some(r=>!r[0]&&!r[2])?'with-prose':'')+'" aria-label="Comic page '+(idx+1)+'">'+body.map(([visual,t,speaker,fx],j)=>
+ '<article class="frame '+(!visual?(speaker?'logcard':'prose'):'')+'" style="--delay:'+j*.09+'s">'+
  (visual?'<div class="scene">'+visual+(fx?'<i class="boom">'+fx+'</i>':'')+'</div>':'')+
- '<div class="caption">'+(speaker?'<b>'+speaker+'</b> ':'')+t+'</div></article>').join('')+'</div>';
+ '<div class="caption">'+(speaker?'<b>'+speaker+'</b> ':'')+t.replaceAll('\n','<br><br>')+'</div></article>').join('')+'</div>';
 }
 function flip(n){
  stopVoice();note='';window.scrollTo(0,0);
@@ -239,10 +241,10 @@ function flip(n){
  tone(280,.08);tone(470,.09,.04);
  render();
 }
-function openReader(i,finished,idx=0){
+function openReader(i,finished,idx=0,chapter=false){
  stopVoice();pop.close();note='';
  const limit=finished?pageCount(i):seen();
- reader={i,finished,limit,idx:Math.min(limit-1,idx)};
+ reader={i,finished,limit,chapter,idx:Math.min(limit-1,idx)};
  if(!finished){run.reviews=Math.min(9999,run.reviews+1);persist()}
  window.scrollTo(0,0);render(false);
 }
@@ -252,7 +254,23 @@ function seen(){
  if(run.page>=6)return pageCount(id);
  return pageForStage[run.page];
 }
+// The same script drives the comic and the continuous chapter.
+// Give dialogue a speaker when it no longer has a panel label.
+function chapterHTML(i){
+ const story=issues[i];
+ const paragraphs=pages(i).flat().map(([image,t,who])=>{
+   if(who==='BOLT') t='“'+t.replace(/\.$/,',')+'” BOLT said.';
+   if(who==='Dr. Reyes • Gran') t=(i===11?'Gran was still on the screen. “':'Gran’s voice came over the radio. “')+t+'”';
+   if(!image&&who)return '<aside><b>From Gran’s notebook</b><p>'+t+'</p></aside>';
+   return t.split('\n').map(line=>'<p>'+line+'</p>').join('');
+ }).join('');
+ const follow=i+1<save.cleared?cta('chapter:'+(i+1),'Next chapter'):i<11?cta('open:'+(i+1),'Play issue '+num(i+1)):cta('home','Comic shelf');
+ return '<main class="reader book"><section class="paper chapterbook"><article><small>OUTPOST 13 &nbsp; / &nbsp; CHAPTER '+num(i)+'</small><h2>'+story.title+'</h2>'+
+ art(i,0,story.title)+paragraphs+'<div class="controls">'+(i?btn('chapter:'+(i-1),'Previous chapter'):'')+follow+'</div></article></section>'+
+ '<footer>'+btn('book:'+i,'Read as comic','link')+btn('exitbook','Close chapter','link')+'</footer></main>';
+}
 function readerHTML(){
+ if(reader.chapter)return chapterHTML(reader.i);
  const {i,idx,limit,finished}=reader;
  const s=issues[i];
  const end=idx===limit-1;
@@ -264,12 +282,12 @@ function readerHTML(){
  '<div id="feedback" role="status">'+note+'</div></section>'+
  '<footer>'+
  (idx?btn('startbook','First page','link'):'')+
- (finished?btn('replay:'+i,save.runs[i]?'Resume puzzles':'Replay puzzles','link'):'')+'</footer></main>';
+ (finished?btn('chapter:'+i,'Read as a book','link')+btn('replay:'+i,save.runs[i]?'Resume puzzles':'Replay puzzles','link'):'')+'</footer></main>';
 }
 function choose(i){
  const resume=marks[i]>0&&marks[i]<pageCount(i)-1;
- modal('Issue #'+num(i),pic(i,'issues',issues[i].title)+'<h3>'+issues[i].title+'</h3><p>Read the whole comic without stops, or play the puzzles again.</p><div class="controls">'+
- cta('book:'+i,'Read full comic')+(resume?btn('continuebook:'+i,'Page '+(marks[i]+1)):'')+btn('replay:'+i,save.runs[i]?'Resume puzzles':'Replay puzzles')+'</div>');
+ modal('Issue #'+num(i),pic(i,'issues',issues[i].title)+'<h3>'+issues[i].title+'</h3><p>Read the full story or play the puzzles again.</p><div class="controls">'+
+ cta('book:'+i,'Read full comic')+btn('chapter:'+i,'Read as a book')+(resume?btn('continuebook:'+i,'Page '+(marks[i]+1)):'')+btn('replay:'+i,save.runs[i]?'Resume puzzles':'Replay puzzles')+'</div>');
 }
 
 const sheet=(n,a)=>spread(id,n)+'<div class="controls">'+a+'</div>';
@@ -281,10 +299,11 @@ function chapterLabel(){
  return 'Page '+seen()+' / '+pageCount(id);
 }
 function comicHeader(){
- return '<header>'+btn('exitbook',icon('prev')+(reader.finished?'Close comic':'Return to game'),'navtext reader-back')+'<nav>'+btn('large','Aa','navtext','aria-label="Toggle text size"')+tool('home','home','Comic shelf')+'</nav></header>';
+ return '<header>'+btn('exitbook',icon('prev')+(reader.chapter?'Back':reader.finished?'Close comic':'Return to game'),'navtext reader-back')+'<nav>'+btn('large','Aa','navtext','aria-label="Toggle text size"')+tool('home','home','Comic shelf')+'</nav></header>';
 }
 document.addEventListener('keydown',e=>{
  if(!reader||pop.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(reader.chapter&&e.key!=='Escape')return;
  if(e.key==='ArrowRight'&&reader.idx<reader.limit-1)flip(reader.idx+1);
  if(e.key==='ArrowLeft'&&reader.idx>0)flip(reader.idx-1);
  if(e.key==='Escape')action('exitbook');

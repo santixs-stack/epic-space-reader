@@ -38,18 +38,18 @@ function makeUI(storage={},mode='silent',search=''){
 }
 // Clues and intended event sequences selected from the stories, with no access to game state or index keys.
 const scenarios=[
- ['Missing Experiment','travel pod','Air intake',['Lift pod'],['Fan','Lift pod'],'Loose pages',['fan started','against a screen','collar flashed','inside a sandwich']],
+ ['Pickle’s Signal','travel pod','Air intake',['Lift pod'],['Fan','Lift pod'],'Loose pages',['fan started','against a screen','collar flashed','steered his pod']],
  ['Silent Boom','ship touched','Metal rail',['Tap rail'],['Slide speaker','Tap rail','Tap rail','Tap rail'],'only after',['beacon broke','through metal','note about beans','raced through']],
- ['Frozen Garden','working light','Grow lamp',['Grow'],['Lamp','Grow'],'light energy',['tray sat','restored light','New leaves','colder room']],
+ ['Hungry Garden','working light','Grow lamp',['Grow'],['Lamp','Grow'],'light energy',['tray sat','restored light','New leaves','colder room']],
  ['Turnaround Beam','upper one','Flat mirror',['Scan'],['Turn mirror','Turn mirror','Scan'],'Tilting the mirror',['beam missed','mirror redirected','key fell','by making it brighter']],
  ['Key Below','Steel clips','Magnetic crane',['Lift'],['Move right','Height','Lift'],'magnet lifted clips',['wrapped steel','pulled it up','damp cabinet','brass token']],
  ['Last Drop','cold pipe','Cooling plate',['Collect'],['Plate','Drain','Collect'],'Drops formed',['leave the tray','surface formed','caught the drops','escaped through']],
- ['Lights Out','lamp works','Switch board',['Test'],['Red switch','Blue switch','Test'],'One break',['lamp went dark','closed the gaps','hungry tank','broken lamp']],
+ ['Lights Out','lamp works','Switch board',['Test'],['Red switch','Blue switch','Test'],'One break',['lamp went dark','closed the gaps','cracked mirror','broken lamp']],
  ['Shrimp Trouble','removed the green fuzz','Algae nursery',['Fish'],['Algae','Shrimp','Fish'],'more fish would need',['scrubbed away','lost their food','rebuilt the chain','Extra fish']],
  ['One Giant Hop','Mass','Hook gauge',['Lift'],['Mass','Mass','Force','Lift'],'seal held',['weighed less','same mass','moving stripe','vanished in transit']],
- ['Hide and Squeak','footsteps','Striped boxes',['Count'],['Mat','Freeze frame','Count'],'outline shows',['stripe blinked','plain mat','tomorrow’s date','thin air']],
+ ['Hide and Squeak','footsteps','Striped boxes',['Count'],['Mat','Freeze frame','Count'],'outline shows',['stripe blinked','plain mat','safe before the cart','thin air']],
  ['Solar Soup','local cable','Dock cable',['Send'],['Save','Wait','Send'],'cable and lights',['flare disrupted','local message','after the alert','lights went out']],
- ['Other Me','Aim the beam','Lamp circuit',['Aim mirror'],['Close loop','Aim mirror','Tap rail × 3'],'without the socks',['explained the missing','powered the lamp','brought the crew','socks powered']]
+ ['Other Me','Aim the beam','Lamp circuit',['Aim mirror'],['Close loop','Aim mirror','Tap rail × 3'],'without the sock',['explained the door','powered the lamp','brought the crew','sock powered']]
 ];
 const num=i=>String(i+1).padStart(2,'0');
 function choice(fragment,wrong){
@@ -65,11 +65,13 @@ function play(i,wrong=false,reload=false){
  ui.contains(title);
  if(wrong&&i>0){
     ui.click('Previously…');ui.contains('Which event really happened');
+    const mistake=ui.buttons().find(b=>b.label.includes(scenarios[i-1][6][3]));
+    ui.click(mistake.label);ui.contains('Remember the clues');ui.click('Try again');
     const recall=ui.buttons().find(b=>b.label.includes(scenarios[i-1][6][2]));
     ui.click(recall.label);ui.contains('You remembered!');ui.click('Back to the story');
  }
  if(wrong){
-   ui.click('Flip gag!','Flip!','Flip!');ui.contains('SPLAT!');ui.click('Close','Notebook');ui.contains('Opening panel');check(!ui.what().includes('Radio message'),'Spoiler');ui.click('Close');
+   ui.click('Notebook');ui.contains('Your mission');ui.contains('Opening panel');check(!ui.what().includes('Radio message'),'Spoiler');ui.click('Close');
  }
  ui.click('Read from start');check(!ui.has('Next page')&&!ui.what().includes('FIELD LOG'),'Unread pages must stay hidden');
  ui.click('Return to game','Next page');resume();ui.click('Previous','Next page','Incoming call');
@@ -108,7 +110,13 @@ function play(i,wrong=false,reload=false){
  }
  pick(0);pick(1);pick(2);ui.click('Check my story');ui.contains('Issue solved!');
  check(ui.what().includes('Plus a foil cover')===!wrong,'Unexpected foil');
+ ui.contains('Tell it your way');
+ if(wrong){ui.click('Flip gag!','Flip!','Flip!');ui.contains('SPLAT!');ui.click('Close')}
  const score=ui.storage['outpost13.v1'];
+ ui.click('Read as a book');ui.contains('From Gran’s notebook');ui.contains(title);
+ check(!ui.has('Investigate')&&!ui.has('Next page'),'Puzzle interruption in chapter');
+ check(!ui.has('Next chapter')||i<11&&!wrong,'Chapter skips an unsolved issue');
+ ui.click('Close chapter');ui.contains('Issue solved!');
  ui.click('Read full comic');ui.contains('Read aloud');ui.click('Read aloud');
  if(wrong)ui.contains('Voice unavailable');
  else {check(ui.speech.at(-1).text.split(/\s+/).length>30,'Missing page audio');ui.click('Stop reading')}
@@ -135,8 +143,10 @@ for(let i=0;i<12;i++){
 }
 ui=makeUI(ui.storage,'voice');ui.click('Reading progress');ui.contains('Radio details 0 / 12');ui.contains('4/4 first try');ui.click('Close','My cabin',/Moon mug/,/Moon mug/,'Open the alternate art page','Back to cabin','Close','Replay finale');ui.contains('Other Me');ui.click('Comic shelf');
 console.log({checks,clicks,loads,completed});
-ui.click(/Missing Experiment/,'Read full comic','Next page','Next page','Close comic');
- ui=makeUI(ui.storage,'voice');ui.click(/Missing Experiment/,'Page 3');ui.contains('FIELD LOG');
+ui.click(/Pickle’s Signal/,'Read as a book','Next chapter');ui.contains('Silent Boom');
+ ui.click('Previous chapter');ui.contains('Pickle’s Signal');ui.click('Close chapter');
+ ui.click(/Pickle’s Signal/,'Read full comic','Next page','Next page','Close comic');
+ ui=makeUI(ui.storage,'voice');ui.click(/Pickle’s Signal/,'Page 3');ui.contains('FIELD LOG');
  ui.click('Toggle text size','Next page','Close comic');ui.contains('12 / 12 solved');
  if(process.argv.includes('stress')){
  for(let j=0;j<97;j++){ui.click('Replay finale');play(11);ui.click('Back to shelf')}
@@ -165,6 +175,9 @@ if(process.argv.includes('probes')){
 ui=makeUI({},'voice');ui.click('Play issue 01','Next page','Incoming call','Listen');
 check(!ui.has(/^[ABC] /),'Premature voice credit');ui.speech.at(-1).onend();
 check(!!ui.has(/^[ABC] /),'Completed voice should show choices');
+const previousSave={'outpost13.v1':JSON.stringify({cleared:2,runs:{2:{page:0,panel:1,miss:[0,0,0,0],tries:0,reviews:0}},audio:false})};
+const returning=makeUI(previousSave);
+returning.contains('2 / 12 solved');returning.click('Resume issue 03');returning.contains('Hungry Garden');returning.contains('Incoming call');
 const player={...ui.storage,'outpost13.bookmarks':'{"0":2}'};
 const snapshot=JSON.stringify(player);
 ui=makeUI(player,'voice','?build=release&practice=1');

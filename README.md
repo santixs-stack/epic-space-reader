@@ -4,13 +4,15 @@ A 12-issue interactive science comic. Open index.html in a modern browser. No in
 
 ## Play
 
-Start with The Missing Experiment. Read the first two comic pages before the radio rings. Each puzzle leads into the next part of the story. Use Read from start to revisit the pages you’ve seen so far. Tap Listen for the doctor's message or choose Read instead. Use the notebook anytime. Search the scene, experiment, test BOLT's theory, then put three events in order. Issues 4, 8 and 12 also have puzzle rooms. Guide BOLT by tapping neighboring tiles in the order suggested by the story. Replay solved issues to collect foil covers. My cabin holds souvenirs. Settings includes larger type, sound effects, music, reading progress and reset.
+Start with Pickle’s Signal. Read the first two comic pages before the radio rings. Each puzzle leads into the next part of the story. Use Read from start to revisit the pages you’ve seen so far. Tap Listen for the doctor's message or choose Read instead. Use the notebook anytime. Search the scene, experiment, test BOLT's theory, then put three events in order. Issues 4, 8 and 12 also have puzzle rooms. Guide BOLT by tapping neighboring tiles in the order suggested by the story. Replay solved issues to collect foil covers. My cabin holds souvenirs. Settings includes larger type, sound effects, music, reading progress and reset.
 
 For a parent playthrough, open [practice mode](./?practice=1). Practice has its own in-memory progress and does not read, change or clear the regular save. Reloading starts a fresh practice session.
 
 ## Full comics
 
 After the recap, choose Read full comic for an uninterrupted read. On the shelf, tap any solved issue to open the complete story or replay the puzzles. Reading a complete issue keeps puzzle scores unchanged. Use Previous and Next page, or the arrow keys. Read aloud narrates the current page. Opening a book from the shelf offers a bookmark when you stopped in the middle.
+
+Read as a book opens one continuous chapter with dialogue and passages from Gran’s notebook. Completed chapters link to each other. At the end of the latest chapter, the next mission is available to play. Use Tell it your way after solving an issue to talk through a choice together. There is no recording or score for this prompt.
 
 The season has 75 pages in 12 issues. The book uses the puzzle scenes in issues.js and extra captions in comics.js. The six new illustration sheets each cover two issues in reading order, with eight square illustrations for each issue. Story layout and reading controls are in comics.css and comics.js. The shared game and save logic is in app.js.
 
