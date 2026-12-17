@@ -18,7 +18,7 @@ The season has 75 pages in 12 issues. The book uses the puzzle scenes in issues.
 
 ## Privacy
 
-Progress and comic bookmarks are saved to localStorage in the current browser profile and is visible to anyone using it. The app includes no analytics, microphone access, ads or accounts. The Web Audio API generates the effects and music. Narration sends fixed story text to the browser speech API. A device voice is preferred but the browser may provide an online voice. Reading results describe in-game choices only. Only a completed voice playback without a transcript is counted in the audio-only row.
+Progress and comic bookmarks are saved to localStorage in the current browser profile and are visible to anyone using it. The app includes no analytics, microphone access, ads or accounts. ElevenLabs recordings play on demand from this site. Maria Moody voices Gran, Liam voices BOLT, and Will reads the solved recaps. Eight ElevenLabs sound effects include the page turn, the duck and the steel tap. Music still uses Web Audio. The comic reader follows the active panel and uses browser speech for narrative passages and as a backup for unavailable recordings. A device voice is preferred but the browser may provide an online voice. Reading results describe in-game choices only. Only a completed voice playback without a transcript is counted in the audio-only row.
 
 ## Development
 
@@ -28,7 +28,7 @@ Use Node 20 or newer for the scripted integration pass.
 node integration.cjs . stress probes
 ```
 
-The dependency-free test drives rendered buttons with a simulated DOM, local storage and speech. It covers all issues and retry paths. Browser checks are separate. Keep published assets together. Each story, illustration, lab and answer chain shares one zero-based issue index. New content needs a matching test scenario. The first answer in each authored choice list is the supported answer, randomized on display. The fourth recap event is false.
+The dependency-free test drives rendered buttons with a simulated DOM, local storage and speech. It covers all issues and retry paths. Browser checks are separate. Keep the o13-*.mp3 recordings beside index.html. Keep published assets together. Each story, illustration, lab and answer chain shares one zero-based issue index. New content needs a matching test scenario. The first answer in each authored choice list is the supported answer, randomized on display. The fourth recap event is false.
 
 Three project review workflows cover implementation, end-to-end testing and defensive privacy review. Where the project is distributed as a flat checkout, run `node review-skills.cjs` to install them under .agents/skills.
 

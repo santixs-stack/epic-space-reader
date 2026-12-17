@@ -230,7 +230,7 @@ function spread(i,idx){
  return '<div class="spread '+(body.some(r=>!r[0]&&!r[2])?'with-prose':'')+'" aria-label="Comic page '+(idx+1)+'">'+body.map(([visual,t,speaker,fx],j)=>
  '<article class="frame '+(!visual?(speaker?'logcard':'prose'):'')+'" style="--delay:'+j*.09+'s">'+
  (visual?'<div class="scene">'+visual+(fx?'<i class="boom">'+fx+'</i>':'')+'</div>':'')+
- '<div class="caption">'+(speaker?'<b>'+speaker+'</b> ':'')+t.replaceAll('\n','<br><br>')+'</div></article>').join('')+'</div>';
+ '<div class="caption">'+(panelKey(i,t,speaker)?castButton(panelKey(i,t,speaker),speaker==='BOLT'?'BOLT':'Gran')+' ':speaker?'<b>'+speaker+'</b> ':'')+t.replaceAll('\n','<br><br>')+'</div></article>').join('')+'</div>';
 }
 function flip(n){
  stopVoice();note='';window.scrollTo(0,0);
@@ -238,7 +238,7 @@ function flip(n){
    reader.idx=n;
    if(reader.finished)bookmark(reader.i,n);
  }else run.panel=n;
- tone(280,.08);tone(470,.09,.04);
+ sound('page');
  render();
 }
 function openReader(i,finished,idx=0,chapter=false){
@@ -250,7 +250,7 @@ function openReader(i,finished,idx=0,chapter=false){
 }
 function seen(){
  if(run.page===0)return (run.panel||0)+1;
- if(run.page===6&&detours[id]&&!run.escaped)return 5;
+ if(run.page===6&&detours[id]&&!run.roomRead)return run.escaped?6:5;
  if(run.page>=6)return pageCount(id);
  return pageForStage[run.page];
 }
@@ -277,7 +277,7 @@ function readerHTML(){
  return '<main class="reader book"><div class="chapter"><b>#'+num(i)+' &nbsp; '+s.title+'</b><span>'+(idx+1)+' / '+limit+'</span></div>'+
  '<div class="meter"><div style="width:'+(idx+1)/limit*100+'%"></div></div>'+
  '<section class="paper">'+spread(i,idx)+
- '<div class="controls">'+(idx?btn('backleaf',icon('prev')+' Previous'):'')+btn('speakleaf',icon('sound')+(voice?' Stop reading':' Read aloud'),'blue')+
+ '<div class="controls">'+(idx?btn('backleaf',icon('prev')+' Previous'):'')+btn('speakleaf',icon('sound')+(voice?.mode==='page'?' Stop reading':' Read aloud'),'blue')+
  (end?(finished?cta('home','Back to shelf'):cta('exitbook','Continue puzzle')):cta('leaf','Next page'))+'</div>'+
  '<div id="feedback" role="status">'+note+'</div></section>'+
  '<footer>'+

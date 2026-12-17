@@ -37,7 +37,7 @@ function restore(){
     if(i<=out.cleared&&v&&integer(v.page,7)&&scores(v.miss)&&integer(v.tries,9999)&&integer(v.reviews,9999))
      out.runs[i]={...resume(v,i),page:v.page,
        panel:v.panel===1?1:0,labReady:v.labReady===true||v.solved===true||v.tries>0,
-       checked:v.checked===true||v.miss[2]>0,beforeRoom:v.beforeRoom===true,
+       checked:v.checked===true||v.miss[2]>0,beforeRoom:v.beforeRoom===true,roomRead:v.roomRead===true,
        miss:v.miss,tries:v.tries,reviews:v.reviews,read:v.read===true,heard:v.heard===true};
    });
  }catch{temporary=true}
@@ -82,42 +82,128 @@ function tone(f,d=.11,delay=0,g=.05){
  o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);
  o.connect(v).connect(audio.destination);o.start(t);o.stop(t+d);
 }
+// Same-origin clips only. No credentials, microphone, or generation during play.
+const clipPath=key=>'o13-'+key+'.mp3';
+let effect, tapTimers=[];
+function stopEffects(){
+ for(const timer of tapTimers)window.clearTimeout(timer);
+ tapTimers=[];
+ if(effect){effect.pause();effect=null}
+}
 function sound(k){
+ stopEffects();
+ if(!save.audio||document.hidden||voice)return;
  try{
-  if(!save.audio)return;
-  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
-  if(audio.state==='suspended')audio.resume().catch(()=>{});
-  if(k==='win')[392,523,659,784].forEach((f,j)=>tone(f,.38,j*.09,.09));
-  else if(k==='oops'){tone(210);tone(155,.22,.09)}
-  else tone(520,.1);
   if(save.music&&!beat){
-    let bar=0;
-    beat=setInterval(()=>{
-     if(document.hidden||voice)return;
-     const f=[196,294,392,330,165,247,330,294,130,196,262,247,147,220,294,370][bar++%16];
-     tone(f,.55,0,.019);
-    },id>=0&&run.page===4?290:410);
+   if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+   if(audio.state==='suspended')audio.resume().catch(()=>{});
+   let bar=0;
+   beat=setInterval(()=>{
+    if(document.hidden||voice)return;
+    const f=[196,294,392,330,165,247,330,294,130,196,262,247,147,220,294,370][bar++%16];
+    tone(f,.55,0,.019);
+   },id>=0&&run.page===4?290:410);
   }
- }catch{/* Play silently on devices without Web Audio. */}
+ }catch{/* Background music is optional. */}
+ if(!window.Audio||!k)return;
+ const play=key=>{
+  try{
+   if(effect)effect.pause();
+   effect=new Audio(clipPath(key));
+   effect.volume=({click:.24,radio:.32,duck:.3,page:.38,tap:.58})[key]||.48;
+   effect.play().catch(()=>{});
+  }catch{/* Effects must never block the story. */}
+ };
+ if(k==='three'){
+  play('tap');
+  tapTimers=[410,820].map(ms=>window.setTimeout(()=>play('tap'),ms));
+ }else play(k);
 }
 function quiet(){clearInterval(beat);beat=null}
-function stopVoice(){speechID++;if(voice)window.speechSynthesis?.cancel();voice=null}
-function narrate(t,radio=false){
- stopVoice();const ticket=speechID;
- const fallback=()=>{if(ticket!==speechID)return;voice=null;if(reader){note='Voice unavailable. You can still read this page.';return render(false)}if(!radio&&id>=0&&run.page===8){note='Voice unavailable. Open the full comic to read it again.';render()}if(radio&&id>=0&&run.page===1){run.read=true;revealed=true;note='Radio text is available below.';render()}};
- try{
-  if(!window.speechSynthesis)return fallback();
-  const u=new SpeechSynthesisUtterance(t);voice=u;u.lang='en-US';u.rate=.92;
-  const local=window.speechSynthesis.getVoices().find(v=>v.localService&&/^en[-_]/i.test(v.lang));
-  if(local)u.voice=local;
-  u.onerror=fallback;u.onend=()=>{
-    if(ticket!==speechID)return;
-    voice=null;
-    if(reader){note='';return render(false)}
-    if(radio&&id>=0&&run.page===1){run.heard=true;note='';render()}
+function stopVoice(){
+ speechID++;
+ const old=voice;
+ voice=null;
+ if(old?.player)old.player.pause();
+ if(old?.utterance)window.speechSynthesis?.cancel();
+}
+function panelKey(i,t,speaker){
+ if(speaker==='Dr. Reyes • Gran')return 'gran'+num(i);
+ if(speaker!=='BOLT')return '';
+ if(t===issues[i].joke)return 'quip'+num(i);
+ if(t===issues[i].claim)return 'bolt'+num(i);
+ return 'room'+num(detours[i].row);
+}
+function castButton(key,name){
+ const playing=voice?.key===key;
+ const label=(playing?'Stop ':'Hear ')+name;
+ return btn('line:'+key,icon(playing?'close':'sound')+' '+(playing?'Stop':name),'castPlay','aria-label="'+label+'"');
+}
+// One playback session per tap. Only a completed call counts as listening.
+function markSpokenPanel(index){
+ const frames=game.querySelectorAll?.('.spread .frame');
+ if(!frames)return;
+ frames.forEach((frame,j)=>frame.classList.toggle('speaking',j===index));
+ frames[index]?.scrollIntoView({block:'nearest'});
+}
+function narrate(parts,mode){
+ stopVoice();stopEffects();
+ const ticket=speechID;
+ const session=voice={mode,key:mode==='line'?parts[0].key:'',player:null,utterance:null};
+ const radio=mode==='radio';
+ const finish=ok=>{
+  if(ticket!==speechID)return;
+  voice=null;note='';
+  if(radio&&id>=0&&run.page===1){
+   if(ok)run.heard=true;
+   else {run.read=true;revealed=true;note='Radio text is available below.'}
+  }else if(!ok)note='Voice unavailable. You can still read the text.';
+  render(radio);
+ };
+ function next(index){
+  if(ticket!==speechID)return;
+  if(index===parts.length)return finish(true);
+  if(mode==='page'){
+   session.index=index;
+   if(index>0)markSpokenPanel(index);
+  }
+  const {key,text}=parts[index];
+  const speak=()=>{
+   if(ticket!==speechID)return;
+   try{
+    if(!window.speechSynthesis)return finish(false);
+    const u=session.utterance=new SpeechSynthesisUtterance(text);
+    u.lang='en-US';u.rate=.92;
+    const local=window.speechSynthesis.getVoices().find(v=>v.localService&&/^en[-_]/i.test(v.lang));
+    if(local)u.voice=local;
+    u.onend=()=>{if(session.utterance===u){session.utterance=null;next(index+1)}};
+    u.onerror=()=>{if(session.utterance===u){session.utterance=null;finish(false)}};
+    window.speechSynthesis.speak(u);
+   }catch{finish(false)}
   };
-  window.speechSynthesis.speak(u);
- }catch{fallback()}
+  if(!key||!window.Audio)return speak();
+  try{
+   const player=session.player=new Audio(clipPath(key));
+   const release=callback=>()=>{
+    if(ticket!==speechID||session.player!==player)return;
+    player.onended=player.onerror=null;session.player=null;
+    player.pause();callback();
+   };
+   player.onended=release(()=>next(index+1));
+   player.onerror=release(speak);
+   player.play().catch(player.onerror);
+  }catch{session.player=null;speak()}
+ }
+ next(0);
+}
+function playPanel(key){
+ const i=reader?reader.i:id;
+ const panel=pages(i).flat().find(([,t,s])=>panelKey(i,t,s)===key);
+ if(!panel||!key)return;
+ note='';
+ if(voice?.key===key)stopVoice();
+ else narrate([{key,text:panel[1]}],'line');
+ render(false);
 }
 function logo(){
  // Hand-lettered outlines keep the cover title consistent across platforms.
@@ -214,18 +300,21 @@ function stage(){
      if(!run.beforeRoom)return '<div class="spread"><article class="frame"><div class="scene">'+pic(detours[id].row*3,'gags')+'</div><div class="caption">'+scenes[id][10]+'</div></article><article class="frame"><div class="scene">'+pic(1)+'</div><div class="caption">'+detours[id].story+'</div></article></div><div class="controls">'+cta('room','Guide BOLT')+'</div>';
      return battle(id,run.path);
    }
+   if(detours[id]&&!run.roomRead)return sheet(5,cta('roomread','Next page'));
    return sheet(pageCount(id)-1,cta('next','Build the recap'));
  }
- if(run.page===8)return '<h2>Issue solved!</h2><p>You earned the '+issue.toy.toLowerCase()+'!'+(!run.miss.some(Boolean)?' Plus a foil cover!':'')+'</p>'+
-  '<div class="bookprize">'+pic(id,'issues',issue.title)+'<div><small>YOUR COMPLETE COMIC</small><h2>'+issue.title+'</h2><p>Read from start to finish without puzzles.</p>'+cta('book:'+id,'Read full comic')+'</div></div>'+
-  '<div class="talk"><b>Tell it your way</b> '+s.talk+'</div>'+
-  '<div class="controls">'+btn('chapter:'+id,'Read as a book')+btn('gag','Flip gag!','blue')+btn('retell',icon('sound')+' Play recap')+btn('quarters','My cabin')+(id===11?cta('home','Back to shelf'):cta('open:'+(id+1),'Next issue'))+'</div>';
-
+ if(run.page===8){
+  const next=id===11?cta('home','Back to shelf'):cta('open:'+(id+1),'Next issue');
+  return '<div class="finishHead"><div><h2>Issue solved!</h2><p>You earned the '+issue.toy.toLowerCase()+'!'+(!run.miss.some(Boolean)?' Plus a foil cover!':'')+'</p></div>'+next+'</div>'+
+   '<div class="talk"><div><b>Tell it your way</b>'+s.talk+'</div>'+btn('retell',icon('sound')+(voice?.mode==='recap'?' Stop recap':' Play recap'))+'</div>'+
+   '<div class="bookprize">'+pic(id,'issues',issue.title)+'<div><small>READ WITHOUT PUZZLES</small><h2>'+issue.title+'</h2><div class="controls">'+btn('book:'+id,'Read full comic','blue')+btn('chapter:'+id,'Read as a book')+'</div></div></div>'+
+   '<details class="extras"><summary>Cabin and extras</summary><div class="controls">'+btn('gag','Flip gag!')+btn('quarters','My cabin')+'</div></details>';
+ }
  switch(run.page){
- case 1:return `<div class="split">${pic(8,'cast','Dr. Reyes calls')}<div><h2>Incoming signal</h2><div class="controls">${btn('hear',icon('sound')+(run.heard?' Replay':' Listen'),'blue')}${btn('transcript',revealed?'Hide text':'Read instead')}</div>${revealed?'<p>'+s.signal+'</p>':''}${run.read||run.heard?choices(s.listen,'radio'):'<p>Listen to the message or read the transcript to continue.</p>'}</div></div>`;
+ case 1:return `<div class="split">${pic(8,'cast','Dr. Reyes calls')}<div><small>Incoming signal</small><h2>Gran is calling</h2><div class="controls">${btn('hear',icon('sound')+(voice?.mode==='radio'?' Stop message':run.heard?' Replay':' Listen'),'blue')}${btn('transcript',revealed?'Hide text':'Read instead')}</div>${revealed?'<p>'+s.signal+'</p>':''}${run.read||run.heard?choices(s.listen,'radio'):'<p>What does Gran want you to notice?</p>'}</div></div>`;
  case 3:return `<h2>${s.goal}</h2><div class="search" style="--x:${id%3*50}%;--y:${Math.floor(id/3)*100/3}%">${shuffle('spot',3).map((k,j)=>btn('spot:'+k,`<span>${String.fromCharCode(65+j)}</span>${s.spots[k]}`)).join('')}</div><p>Predict where to look. Your notebook has the clues.</p>`;
  case 4:return `<div class="split"><div>${pic(id,'issues',s.topic)}<p>${s.find}</p></div><div><h2>${s.place}</h2><p>${labs[id][0]}</p>${labView(id,values,solved)}<div class="controls">${solved?cta('next','Tell BOLT'):labs[id][1].map((t,k)=>btn('trial:'+k,t,'blue')).join('')}</div></div></div>`;
- case 5:return `<div class="split"><div>${pic(1,'cast','BOLT explaining his theory')}<div class="bubble"><b>BOLT</b> ${s.claim}</div></div><div><small>CHECK BOLT’S THEORY</small>${choices(s.evidence,'proof')}</div></div>`;
+ case 5:return `<div class="split"><div>${pic(1,'cast','BOLT explaining his theory')}<div class="bubble">${castButton('bolt'+num(id),'BOLT')} ${s.claim}</div></div><div><small>CHECK BOLT’S THEORY</small>${choices(s.evidence,'proof')}</div></div>`;
  case 7:return `<h2>Put the story back together</h2><p>Tap three events in order. One never happened. Tap a number to undo it.</p><div class="recap">${shuffle('recap',4).map(k=>btn('pick:'+k,`<b>${selected.includes(k)?selected.indexOf(k)+1:'+'}</b>${s.recap[k]}`,selected.includes(k)?'chosen':'')).join('')}</div><div class="controls">${selected.length===3?cta('submit','Check my story'):'<b>'+selected.length+' / 3 panels</b>'}</div>`;
  }
 }
@@ -233,6 +322,7 @@ function render(write=true){
  if(reader){
    document.documentElement.classList.toggle('large',save.large);
    game.innerHTML=comicHeader()+readerHTML();
+   if(voice?.mode==='page')markSpokenPanel(voice.index);
    return;
  }
  if(write)persist();
@@ -242,7 +332,7 @@ function render(write=true){
  if(id<0&&save.cleared>2){const strip=document.querySelector('.strip');strip.scrollLeft=strip.children[Math.min(11,save.cleared)-1].offsetLeft-strip.offsetLeft}
 }
 function settings(){
- modal('Settings',`<div class="choices">${[['audio','Sound effects'],['music','Music'],['large','Bigger type']].map(([k,s])=>btn(k,s+' • '+(save[k]?'On':'Off'))).join('')}${btn('parents','Reading progress')}${btn('reset',practice?'Reset practice':'Reset this device')}</div><p>Radio, comic and recap voices use your device’s speech feature when you tap play. Text is always available.</p>`,'settings');
+ modal('Settings',`<div class="choices">${[['audio','Sound effects'],['music','Music'],['large','Bigger type']].map(([k,s])=>btn(k,s+' • '+(save[k]?'On':'Off'))).join('')}${btn('parents','Reading progress')}${btn('reset',practice?'Reset practice':'Reset this device')}</div><p>Tap a speaker to hear Gran or BOLT. Read aloud uses your device for narration. Effects can be muted separately.</p>`,'settings');
 }
 function advance(){
  stopVoice();quiet();run.page++;note='';values=[0,0];solved=false;revealed=false;selected=[];
@@ -254,7 +344,7 @@ function finish(){
  save.history=save.history.slice(-120);
  if(!run.miss.some(Boolean)&&!save.foil.includes(id))save.foil.push(id);
  if(save.cleared===id){save.cleared++;save.decor.push(id)}
- delete save.runs[id];advance();sound('win');
+ delete save.runs[id];advance();sound('solved');
 }
 function action(a){
  const [key,param]=a.split(':'),k=Number(param);
@@ -262,7 +352,11 @@ function action(a){
   if(run.miss[j]>=2&&j===1)note+=' Read the last two sentences in the field log again. '+issue.log.split(/(?<=[.!?]) /).slice(-2).join(' ');
   if(run.miss[j]>=2&&j===2)note+=' Look for a detail that shows what happened, even if another choice is true.';
  sound('oops')};
+ if(voice&&!['line','hear','retell','speakleaf','large','audio'].includes(key)){
+  stopVoice();note='';render(false);
+ }
  switch(key){
+ case 'line':return playPanel(param);
  case 'chapter':
    if(integer(k,save.cleared-1))openReader(k,true,0,true);
    return;
@@ -275,9 +369,11 @@ function action(a){
  case 'leaf':return flip(reader?Math.min(reader.idx+1,reader.limit-1):1);
  case 'backleaf':return flip(reader?Math.max(0,reader.idx-1):0);
  case 'speakleaf':
-   if(voice){stopVoice();note='';return render(false)}
+   if(voice?.mode==='page'){stopVoice();note='';return render(false)}
    note='Reading this page…';
-   narrate(pages(reader.i)[reader.idx].map(row=>row[1]).join(' '));
+   const frames=pages(reader.i)[reader.idx];
+   const parts=window.Audio?frames.map(([,text,who])=>({text,key:panelKey(reader.i,text,who)})):[{text:frames.map(row=>row[1]).join(' ')}];
+   narrate(parts,'page');
    return render(false);
  case 'lab':case 'checkbolt':case 'room':
    run[{lab:'labReady',checkbolt:'checked',room:'beforeRoom'}[key]]=true;
@@ -326,8 +422,11 @@ function action(a){
  }
  case 'undo':run.path.pop();note='';break;
  case 'restart':run.path=[];note='';break;
+ case 'roomread':run.roomRead=true;window.scrollTo(0,0);break;
  case 'escape':run.escaped=true;note='';window.scrollTo(0,0);break;
- case 'hear':note='Playing the message…';narrate(issue.signal,true);break;
+ case 'hear':
+  if(voice?.mode==='radio'){stopVoice();note='';break}
+  note='Playing the message…';narrate([{key:'gran'+num(id),text:issue.signal}],'radio');break;
  case 'transcript':stopVoice();note='';run.read=true;revealed=!revealed;break;
  case 'radio':case 'spot':case 'proof':{
    const j=['radio','spot','proof'].indexOf(key);
@@ -339,7 +438,11 @@ function action(a){
   if(solved)return;
   const r=attempt(id,values,k);
   note=r===0?'':labs[id][r===1?2:3];solved=r===1;
-  if(solved)sound('win');if(r<0){run.tries++;sound('oops')}
+  if(r<0){run.tries++;sound('oops')}
+  else if(id===1&&k===1)sound('tap');
+  else if(id===11&&k===1)sound('three');
+  else if(id===9&&k===1)sound('duck');
+  else sound(solved?'win':'click');
   break;
  }
  case 'pick':
@@ -349,7 +452,10 @@ function action(a){
   if(selected.join()==='0,1,2')finish();
   else {alert(3,selected.includes(3)?'One panel never happened. Reread the clues.':'Those events are real. Which one happened first?');selected=[]}
   break;
- case 'retell':narrate(issue.recap.slice(0,3).join(' '));return;
+ case 'retell':
+  if(voice?.mode==='recap')stopVoice();
+  else narrate([{key:'recap'+num(id),text:issue.recap.slice(0,3).join(' ')}],'recap');
+  return render(false);
  case 'settings':return settings();
  case 'close':pop.close();return;
  case 'parents':return progress();
@@ -362,7 +468,7 @@ function action(a){
  case 'audio':case 'large':case 'music':
    if(key==='large'&&reader){save.large=!save.large;persist();return render(false)}
    save[key]=!save[key];if(key==='music'&&save.music)save.audio=true;
-   if(!save.audio){save.music=false;stopVoice();note=''}
+   if(!save.audio){save.music=false;stopEffects()}
    if(!save.music)quiet();else sound('click');
    if(pop.open)settings();break;
  case 'reset':return modal('Erase progress?','<p>This clears stories, results and souvenirs on this device.</p><div class="controls">'+btn('settings','Keep playing')+btn('erase','Erase my save','danger')+'</div>');
@@ -377,7 +483,11 @@ function action(a){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-do]');if(!b||!b.isConnected)return;
- if(b.dataset.do!=='audio')sound('click');
+ const command=b.dataset.do.split(':')[0];
+ if(command==='next'&&run?.page===0)sound('radio');
+ else if(['home','exitbook','hear','line','speakleaf','retell','audio'].includes(command))stopEffects();
+ else if(['pick','open','replay','investigate','room','lab','checkbolt','transcript','gag','flip','left','right'].includes(command))sound('click');
+ else if(command!=='trial')stopEffects();
  const oldID=id,oldPage=run?.page;
  action(b.dataset.do);
  if(e.detail===0&&!pop.open){
@@ -385,12 +495,12 @@ document.addEventListener('click',e=>{
    (target??document.querySelector('main button'))?.focus({preventScroll:true});
  }
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&voice){stopVoice();note='';render(false)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopEffects();if(voice){stopVoice();note='';render(false)}}});
 window.addEventListener('storage',e=>{
  if(practice)return;
  if(e.key===markKey||e.key===null)loadMarks();
  if(e.key!==KEY&&e.key!==null)return;
  reader=null;
- stopVoice();quiet();pop.close();id=-1;save=restore();render(false);
+ stopVoice();stopEffects();quiet();pop.close();id=-1;save=restore();render(false);
 });
 render(false);

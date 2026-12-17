@@ -14,7 +14,16 @@ function makeUI(storage={},mode='silent',search=''){
   const strip={scrollBy(){},children:Array.from({length:12},(_,i)=>({offsetLeft:i*100})),offsetLeft:0,clientWidth:360};
   const document={hidden:false,documentElement:{classList:{toggle(){}}},querySelector(s){return {'#game':game,'#popup':popup,'#feedback':{scrollIntoView(){}},'.strip':strip}[s]},addEventListener(e,fn){on(e,fn)}};
   const room={location:{search},addEventListener(e,fn){on('window:'+e,fn)},setTimeout(){return 1},clearTimeout(){},scrollTo(){},clearInterval(){},setInterval(){return 1},document,localStorage:{removeItem(k){if(mode==='blocked')throw Error('blocked');delete storage[k]},getItem(k){if(mode==='blocked')throw Error('blocked');return storage[k]||null},setItem(k,v){if(mode==='blocked')throw Error('blocked');storage[k]=v}}};
-  if(mode==='voice'||mode==='voiceError'){
+  const clips=[];
+  if(mode==='recordings')room.Audio=class {
+    constructor(src){
+      check(/^o13-[a-z]+[0-9]*[.]mp3$/.test(src)&&fs.statSync(path.join(dist,src)).size>1024,'Missing audio '+src);
+      this.src=src;clips.push(this)
+    }
+    play(){return {catch(){}}}
+    pause(){this.paused=true}
+  };
+  if(mode==='voice'||mode==='voiceError'||mode==='recordings'){
     room.SpeechSynthesisUtterance=class {constructor(t){this.text=t}};
     room.speechSynthesis={getVoices(){return [{lang:'en-US',localService:true,default:true,name:'Dummy voice'}]},speak(u){speech.push(u);u.onstart?.();if(mode==='voiceError')u.onerror()},cancel(){}};
   }
@@ -34,7 +43,7 @@ function makeUI(storage={},mode='silent',search=''){
     clicks++;
     fire('click',{target:{closest(s){return s==='button[data-do]'?button:null}}});
   }}
-  return {storageEvent(key,oldValue){fire('window:storage',{storageArea:room.localStorage,key,oldValue,newValue:storage[key]??null})},click,buttons,what,speech,has,storage,contains:(s)=>check(what().includes(s),'Missing text '+s),raw:body,hidden(){document.hidden=true;fire('visibilitychange');document.hidden=false}};
+  return {clips,storageEvent(key,oldValue){fire('window:storage',{storageArea:room.localStorage,key,oldValue,newValue:storage[key]??null})},click,buttons,what,speech,has,storage,contains:(s)=>check(what().includes(s),'Missing text '+s),raw:body,hidden(){document.hidden=true;fire('visibilitychange');document.hidden=false}};
 }
 // Clues and intended event sequences selected from the stories, with no access to game state or index keys.
 const scenarios=[
@@ -99,7 +108,7 @@ function play(i,wrong=false,reload=false){
    tile(3);ui.contains('one tile');tile(8);ui.click('Undo');tile(8);ui.click('Start over');
   }
   paths[i].forEach((n,k)=>{tile(n);if(k===2)resume()});
-  ui.contains('BOSS CLEARED');ui.click('Back to the story')
+  ui.contains('BOSS CLEARED');ui.click('Back to the story');ui.contains('Page 6 / 7');ui.click('Next page')
  }
  ui.click('Build the recap');
  const pick=j=>ui.click(new RegExp('^[+123] .*'+recap[j]));
@@ -184,4 +193,43 @@ ui=makeUI(player,'voice','?build=release&practice=1');
 ui.contains('Practice mode');ui.click('Play issue 01');play(0);
 ui.click('Settings','Reset practice','Erase my save');ui.contains('0 / 12 solved');
 check(JSON.stringify(player)===snapshot,'Practice altered the regular player save');
+// Exercise recorded dialogue, blocked audio, interrupted calls and mixed page narration.
+for(let i=0;i<12;i++){
+ const n=num(i),previous={'outpost13.v1':JSON.stringify({cleared:i,audio:false})};
+ ui=makeUI(previous,'recordings');
+ const expectClip=key=>{const clip=ui.clips.at(-1);check(clip?.src==='o13-'+key+'.mp3','Wrong voice for '+key);return clip};
+ ui.click('Play issue '+n,'Hear BOLT');const joke=expectClip('quip'+n);
+ ui.click('Next page');check(joke.paused,'Line kept playing after page turn');
+ ui.click('Incoming call','Listen');const interrupted=expectClip('gran'+n);
+ ui.click('Stop message');interrupted.onended();check(!ui.has(/^[ABC] /),'Cancelled call got listening credit');
+ ui.click('Listen');const hidden=expectClip('gran'+n);ui.hidden();hidden.onended();
+ check(hidden.paused&&!ui.has(/^[ABC] /),'Background call got credit');
+ ui.click('Listen');expectClip('gran'+n).onended();check(!!ui.has(/^[ABC] /),'Call did not reveal question');
+ ui.click('Replay');expectClip('gran'+n).onerror();check(ui.speech.at(-1).text.length>30,'Failed mp3 fallback');
+ ui.speech.at(-1).onend();choice(scenarios[i][1]);ui.click('Hear Gran');expectClip('gran'+n).onended();
+ ui.click('Investigate');choice(scenarios[i][2]);ui.click('Try the experiment',...scenarios[i][4],'Tell BOLT','Hear BOLT');
+ expectClip('bolt'+n).onended();ui.click('Check BOLT’s theory','Hear BOLT');expectClip('bolt'+n).onended();
+ ui=makeUI({'outpost13.v1':JSON.stringify({cleared:12})},'recordings');
+ ui.click(new RegExp(scenarios[i][0]),'Read full comic','Read aloud');ui.speech.at(-1).onend();ui.speech.at(-1).onend();
+ expectClip('quip'+n).onended();ui.contains('Read aloud');
+ if((i+1)%4===0){
+   for(let j=0;j<5;j++)ui.click('Next page');
+   ui.click('Hear BOLT');expectClip('room'+num(Math.floor(i/4))).onended();
+ }
+}
+ui=makeUI({},'recordings');ui.click('Play issue 01','Next page','Incoming call','Listen');
+ui.clips.at(-1).onerror();ui.speech.at(-1).onerror();ui.contains('Radio text is available');
+check(!JSON.parse(ui.storage['outpost13.v1']).runs[0].heard,'Failed playback counted as heard');
+ui=makeUI({},'recordings');
+ui.click('Play issue 01','Next page','Incoming call','Listen');ui.clips.at(-1).onended();
+choice('travel pod');ui.click('Investigate');choice('Air intake');
+ui.click('Try the experiment','Fan','Lift pod','Tell BOLT','Check BOLT’s theory');choice('Loose pages');
+ui.click('Build the recap',/fan started/,/against a screen/,/collar flashed/,'Check my story','Play recap');
+const recapClip=ui.clips.at(-1);check(recapClip.src==='o13-recap01.mp3','Wrong recap');
+ui.click('Stop recap');check(recapClip.paused,'Unstoppable recap');
+ui.click('Next issue','Next page','Incoming call','Read instead');choice('ship touched');
+ui.click('Investigate');choice('Metal rail');
+ui.click('Try the experiment','Slide speaker','Tap rail','Tap rail','Tap rail');
+check(ui.clips.filter(clip=>clip.src==='o13-tap.mp3').length===3,'Missing family signal');
+for(const asset of ['radio','win','solved','click','page'])check(ui.clips.some(c=>c.src==='o13-'+asset+'.mp3'),'Missing cue '+asset);
 console.log('Regression paths passed.',{checks,clicks,loads,completed});
